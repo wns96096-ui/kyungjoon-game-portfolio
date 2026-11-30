@@ -4,6 +4,22 @@
   if(!data) return;
   const $=s=>document.querySelector(s);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('.copy-email');
+    if (!button) return;
+    const email = button.dataset.email;
+    try { await navigator.clipboard.writeText(email); }
+    catch {
+      const field = document.createElement('textarea');
+      field.value = email; document.body.append(field); field.select();
+      document.execCommand('copy'); field.remove();
+    }
+    const label = button.querySelector('.copy-label');
+    label.textContent = '복사됨 ✓';
+    button.classList.add('copied');
+    clearTimeout(button.copyTimer);
+    button.copyTimer = setTimeout(() => { label.textContent = '복사'; button.classList.remove('copied'); }, 1800);
+  });
   const projectPage = $('#project-page');
   const projectUrl = id => `?project=${encodeURIComponent(id)}`;
   const projectName = project => project.gameTitle ?? project.name;

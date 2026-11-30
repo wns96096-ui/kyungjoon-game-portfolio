@@ -212,3 +212,6 @@
   .tool-strip{grid-template-columns:1fr;padding:12px;gap:10px}
   .tool-strip-action{justify-self:start}
 }
+.copy-email{background:transparent;color:var(--ink);gap:8px}
+.copy-label{padding:2px 8px;border-radius:12px;background:#e3e6d9;font-size:.75rem}
+.copy-email.copied .copy-label{background:var(--accent)}
