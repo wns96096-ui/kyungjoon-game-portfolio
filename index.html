@@ -5,9 +5,9 @@
   <meta name="description" content="게임 클라이언트 개발자 이경준의 포트폴리오. PADO의 전체 기획과 게임 UI 개발, Mya cat의 거점 시스템, 멀티플레이 외형 공유와 Unity 개인작을 소개합니다.">
   <meta name="theme-color" content="#f4f3ed"><meta property="og:title" content="이경준 · 게임 클라이언트 개발 포트폴리오"><meta property="og:description" content="이경준이 팀 프로젝트에서 맡은 기획과 클라이언트 개발, 개인작에서 시험한 플레이를 실제 게임 화면과 함께 소개합니다.">
   <title>이경준 · 게임 클라이언트 개발 포트폴리오</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="home.css?v=20261130-edu">
-  <link rel="stylesheet" href="projects.css?v=20261130-code">
-  <script defer src="vendor/hls.min.js"></script><script defer src="content.js?v=20261130-pado-info"></script><script defer src="app.js?v=20261130-code"></script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="home.css?v=20261130-hero">
+  <link rel="stylesheet" href="projects.css?v=20261130-hero">
+  <script defer src="vendor/hls.min.js"></script><script defer src="content.js?v=20261130-hero"></script><script defer src="app.js?v=20261130-hero"></script>
 </head>
 <body>
   <a class="skip-link" href="#work">프로젝트로 바로 가기</a>
@@ -19,9 +19,19 @@
     <div id="home-content">
     <header class="portfolio-identity wrap">
       <h1>이경준</h1>
-      <div>
+      <div class="identity-body">
         <p class="portfolio-role">게임 클라이언트 개발</p>
         <p class="portfolio-focus">Unreal Engine에서 게임 UI와 플레이어 조작을 개발합니다.</p>
+        <p class="portfolio-pitch">팀과 기획을 맞추고, 플레이로 확인하는 개발자입니다. 최종 팀 프로젝트 PADO에서 기획·PM을 맡다가 게임 UI를 이어받아 11개 화면을 개편했고, 전투 HUD의 갱신 비용을 직접 측정해 줄였습니다.</p>
+        <ul class="identity-tags" aria-label="주요 기술">
+          <li>Unreal Engine 5 · C++</li><li>UMG · MVVM</li><li>멀티플레이 RPC·복제</li><li>에디터 플러그인</li>
+        </ul>
+        <div class="identity-actions">
+          <a class="identity-button primary" href="assets/kyungjoon-resume.pdf?v=2" target="_blank" rel="noopener">이력서 PDF</a>
+          <a class="identity-button" href="https://github.com/wns96096-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="identity-button" href="https://think95592.tistory.com/" target="_blank" rel="noopener noreferrer">개발 블로그</a>
+          <a class="identity-button" href="mailto:wns96096@gmail.com">이메일</a>
+        </div>
       </div>
     </header>
 
@@ -34,11 +44,24 @@
             <h3 id="featured-title" lang="en">PADO</h3>
             <p class="featured-summary">물자를 챙겨 돌아갈지, 더 깊이 들어갈지 플레이어가 결정합니다. 개발 중반까지 전체 기획을 맡았고, 이후 출격 준비부터 전투 중 탄약 표시까지 게임 UI 전반을 개발했습니다.</p>
             <span class="featured-action" id="featured-action">기획과 UI 개발 과정 보기</span>
+            <dl class="featured-stats">
+              <div><dt>11개 화면</dt><dd>UI 개편 전후 비교</dd></div>
+              <div><dt>71~76%↓</dt><dd>HUD 갱신 CPU 시간(중앙값)</dd></div>
+            </dl>
           </div>
           <img class="featured-screen" src="assets/pado-ui-feature.webp" alt="정거장의 원형 게이트 앞 캐릭터와 의뢰·파티·출격 UI" width="1600" height="900" fetchpriority="high">
         </a>
         <div id="project-grid" class="lead-projects"></div>
       </div>
+      <a class="tool-strip" href="?project=icons">
+        <img src="assets/icon-fan-framing.webp" alt="" width="1280" height="720" loading="lazy">
+        <div>
+          <p class="project-kind">직접 만든 개발 도구 · Unreal Editor 플러그인 · GitHub 공개</p>
+          <h3>아이템 아이콘 생성기</h3>
+          <p>3D 모델을 같은 조명과 구도로 일괄 촬영해 아이콘으로 저장합니다. 일괄 처리와 구도 계산 코드를 함께 볼 수 있습니다.</p>
+        </div>
+        <span class="tool-strip-action">코드와 시연 보기 <span aria-hidden="true">→</span></span>
+      </a>
       <noscript><p>PADO · Mya cat · 후라이팬 갈기고 튀어. 상세 자료를 보려면 JavaScript를 활성화해 주세요.</p></noscript>
     </section>
 

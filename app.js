@@ -186,6 +186,7 @@
       <a class="project-back" href="${backHref}">${esc(backLabel)}</a>
       <p class="dialog-kicker">${esc(p.kind)}${p.tag ? ` · ${esc(p.tag)}` : ''}</p>
       <h1 id="project-title">${esc(projectName(p))}</h1>
+      ${p.highlights?.length ? `<nav class="project-highlights" aria-label="핵심 성과 바로가기">${p.highlights.map(h => `<a href="${esc(h.href)}"><strong>${esc(h.value)}</strong><span>${esc(h.label)}</span></a>`).join('')}</nav>` : ''}
       ${leadMedia}
       ${introduction}
       ${facts}
