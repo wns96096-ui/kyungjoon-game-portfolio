@@ -179,3 +179,4 @@
 .about-contact{margin:26px 0 0;font-size:14px;color:var(--soft)}
 .about-contact span{color:var(--ink);font-weight:700;margin-left:8px}
 @media(max-width:850px){.about-me-grid{grid-template-columns:1fr;gap:32px}}
+.about-sub{margin-top:30px!important}
