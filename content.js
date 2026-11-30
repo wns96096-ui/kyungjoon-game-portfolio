@@ -188,13 +188,13 @@ const FRotator CameraOrbitRotation(
 const FVector CameraLocation = TargetLocation - CameraOrbitRotation.Vector() * CameraDistance;`}}
      ]
     },
-    {id:'ft',name:'ProjectFT',gameTitle:'Mya cat',category:'game',kind:'3인칭 슈팅 · 수집·제작 RPG',tag:'팀 프로젝트',
+    {id:'ft',name:'ProjectFT',gameTitle:'Mya cat',category:'game',kind:'3인칭 익스트랙션 · 마트 파밍·제작',tag:'팀 프로젝트',
      overview:'고양이가 마트에서 물자를 모아 거점으로 돌아옵니다. 가져온 물자로 물건을 만들거나 거래하고, 의뢰를 해결하며 독립을 준비합니다.',
      facts:[['플랫폼','Windows'],['개발 기간','1개월'],['팀 구성','6명'],['개발 환경','Unreal Engine 5.7.4 · C++']],
      homeRole:'거점 UI · 제작·거래 · 퀘스트 시스템',
      cardStory:'창고에 넣은 재료도 꺼내지 않고 제작과 의뢰에 쓸 수 있도록 거점의 규칙을 연결했습니다.',
      openingSections:[{id:'project-section-1',title:'마트로 나가기 전에',body:'거점 컴퓨터에서 장보기 의뢰를 받고 작업대에서 필요한 재료를 확인합니다. 무엇을 구할지 정하면 출구에서 탐색할 지역을 고릅니다.'}],
-     gamePoster:'assets/ft-hub.webp',
+     gamePoster:'assets/ft-card.webp',
      visualStory:{title:'의뢰에서 본 물건이 제작 재료가 되기까지',frames:[
        {src:'assets/ft-bat-quest.webp',title:'메일로 받은 장보기 의뢰',caption:'거점 컴퓨터에 야구 방망이를 만들 젓가락과 자이로볼을 하나씩 사 달라는 의뢰가 옵니다.',alt:'거점 메일에서 젓가락 한 개와 자이로볼 한 개 구입을 목표로 제시하고, 보상 200코인과 수락 버튼을 보여준다.'},
        {src:'assets/ft-bat-recipe.webp',title:'작업대에서 확인한 야구 방망이',caption:'야구 방망이를 고르면 방금 의뢰에서 본 두 물건이 제작 재료로 나옵니다.',alt:'야구 방망이의 레시피 상세에 젓가락 한 개와 자이로볼 한 개, 제작하기 버튼이 표시된다.'},
@@ -213,13 +213,13 @@ const FVector CameraLocation = TargetLocation - CameraOrbitRotation.Vector() * C
        {id:'project-section-4',title:'아이템 이미지 제작에 쓴 도구',related:['icons']}
      ]
     },
-    {id:'kc',name:'ProjectKC',gameTitle:'후라이팬 갈기고 튀어',category:'game',kind:'탑다운 멀티플레이 대전 격투',tag:'팀 프로젝트',
-     overview:'로비에서 캐릭터의 눈과 앞치마를 직접 꾸미고 경기장에 들어갑니다. 경기장에서는 팀원과 재료를 옮기고 상대 팀의 운반을 방해합니다.',
+    {id:'kc',name:'ProjectKC',gameTitle:'후라이팬 갈기고 튀어',category:'game',kind:'탑다운 멀티플레이 요리 파티 게임',tag:'팀 프로젝트',
+     overview:'로비에서 캐릭터의 눈과 앞치마를 직접 꾸미고 경기장에 들어갑니다. 경기장에서는 팀원과 재료를 모아 요리를 완성하고, 도구로 상대 팀을 방해하거나 우리 팀을 돕고 직접 공격할 수도 있습니다.',
      facts:[['플랫폼','Windows'],['개발 기간','2026.08.18–09.16'],['팀 구성','6명'],['개발 환경','Unreal Engine 5.8 · C++']],
      homeRole:'팀장 · 공동 기획 · 플레이어 조작과 전투 · 캐릭터 외형 공유',
      cardStory:'로비에서 직접 그린 눈과 앞치마가 다른 참가자의 화면과 경기장에도 보이도록 연결했습니다.',
      openingSections:[{id:'project-section-4',title:'팀의 기획안 좁히기',body:'팀장으로 참고 게임 조사와 투표를 진행했습니다. 후보마다 플레이어가 한 판에서 반복할 행동과 첫 버전에 필요한 기능을 적어 비교한 뒤, 팀원들과 재료를 옮기고 상대의 운반을 방해하는 대전 규칙을 정했습니다.',layout:'planning',images:[{src:'assets/kc-planning-board.webp',label:'팀에서 비교한 기획안과 최소 구현 범위'},{src:'assets/kc-research-vote.webp',label:'참고 게임 투표와 기획 회의 기록'}],links:[{url:'https://think95592.tistory.com/93',label:'공동 기획 회의 기록'}]}],
-     gamePoster:'assets/kc-custom.webp',
+     gamePoster:'assets/kc-card.webp',
      visualStory:{title:'내가 그린 앞치마가 다른 플레이어에게 보이기까지',frames:[
        {src:'assets/kc-paint-stars.webp',title:'빨간 팀 플레이어의 편집 화면',caption:'앞치마를 검게 칠하고 눈에 흰 별을 그립니다. 그림을 마치면 아래의 저장 버튼을 누릅니다.',alt:'색상 팔레트 옆에 검은 앞치마를 두른 빨간 캐릭터가 보이고, 두 눈에 흰 별이 그려져 있다.'},
        {src:'assets/kc-lobby-before-save.webp',title:'저장 전, 파란 팀에서 본 모습',caption:'같은 순간 상대 플레이어의 로비에서는 빨간 캐릭터가 아직 흰 앞치마를 입고 있습니다.',alt:'파란 팀 로비에서 257번 빨간 캐릭터와 258번 파란 캐릭터가 모두 흰 앞치마를 입고 서 있다.'},
