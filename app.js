@@ -86,10 +86,19 @@
       ${section.troubleshooting ? renderTroubleshooting(section.troubleshooting) : ''}
       ${section.images?.length ? `<div class="still-grid ${section.layout === 'planning' ? 'planning-grid' : ''}">${section.images.map(renderStill).join('')}</div>` : ''}
       ${section.related?.length ? renderRelated(section.related) : ''}
+      ${section.code ? renderCode(section.code) : ''}
       ${section.links?.length ? `<div class="project-section-links">${section.links.map(link =>
         `<a class="text-link" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)} <span aria-hidden="true">↗</span></a>`
       ).join('')}</div>` : ''}
     </section>`;
+  }
+
+  function renderCode(code) {
+    return `<figure class="code-snippet">
+      ${code.note ? `<p>${esc(code.note)}</p>` : ''}
+      <figcaption><a href="${esc(code.url)}" target="_blank" rel="noopener noreferrer">${esc(code.file)} <span aria-hidden="true">↗</span></a></figcaption>
+      <pre><code>${esc(code.source)}</code></pre>
+    </figure>`;
   }
 
   function renderComparisonFrame(stage, side, id, hidden, format) {

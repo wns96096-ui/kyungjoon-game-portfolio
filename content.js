@@ -4,6 +4,7 @@ window.PORTFOLIO = {
     {id:'pado',name:'PADO',category:'game',kind:'물자 수집·탈출 슈팅 게임',tag:'개발 중',
      overview:'1~4명이 지하 정거장에서 다른 차원으로 출격해 도시의 생존에 필요한 물자를 회수하는 협동 슈팅 게임입니다.',
      homeRole:'팀장 · 전체 기획(개발 중반까지) · 게임 UI 전반과 전투 HUD 개발',
+     facts:[['플랫폼','Windows'],['플레이 인원','1~4인 협동'],['개발 환경','Unreal Engine · C++ · UMG']],
      mediaTitle:'UI 시연 · 출격 준비부터 정거장 귀환까지',
      openingSections:[{id:'game-design',title:'게임 기획',items:[
        {title:'기획의 출발점',body:'팀원들과 평소 좋아하는 장르를 하나씩 이야기하며 익스트랙션으로 방향을 정했습니다. 그다음에는 이 장르에 어떤 이야기를 담을지 고민했습니다. 저는 여러 환경을 탐험하고 그곳에서 저마다 다른 무기를 발견하는 재미를 담고 싶었습니다. 그렇게 정거장을 거점으로 여러 차원을 오가며 물자를 회수하는 PADO의 기본 설정을 잡았습니다.'},
@@ -87,7 +88,7 @@ window.PORTFOLIO = {
            intro:'탄약이나 탈출 상태가 바뀌면 HUD에 바로 보여야 합니다. 이전에는 값이 그대로여도 매 프레임 위젯을 찾고 표시값을 다시 만들었습니다.',
            steps:[
              {title:'갱신 비용 측정',body:'갱신 경로를 위젯 검색, 표시값 생성, 화면 적용으로 나눠 비용을 확인했습니다.'},
-             {title:'값이 바뀔 때만 갱신',body:'위젯 참조를 재사용하고 값이 달라질 때만 화면을 갱신하도록 AI와 수정했습니다. HUD가 다시 만들어지면 저장해 둔 참조와 표시값을 초기화합니다.'},
+             {title:'값이 바뀔 때만 갱신',body:'위젯 참조를 재사용하고 값이 달라질 때만 화면을 갱신하도록 고쳤습니다(AI 코딩 도구 활용). HUD가 다시 만들어지면 저장해 둔 참조와 표시값을 초기화합니다.'},
              {title:'동작과 비용 검증',body:'같은 조건에서 무기 전환, 탄종 선택, 탈출 표시를 비교했습니다. 최종 빌드와 자동화 검사 13개가 통과했고, 그중 4개 검사에는 경고가 남았습니다.'}
            ],
            metric:'71.2~76.2%',metricLabel:'무기·탄약·탈출 표시 갱신 CPU 시간 중앙값 감소',
@@ -98,11 +99,11 @@ window.PORTFOLIO = {
            scope:'수치는 대상 HUD 구간의 게임 스레드 CPU 시간입니다. HUD 전체 갱신 중앙값은 36.3~40.4% 줄었으며, 전체 프레임 시간은 상황에 따라 증가하거나 감소했습니다.',
            remaining:'첫 출격에서 탈출 목록이 비어 있어 측정에는 맵의 기존 탈출구 3개를 시험용으로 연결했습니다. 게이지는 실제 서버 상태를 사용했습니다. 일반 출격의 목록 연결 흐름은 추가 확인이 필요합니다.'
        }},
-       {id:'project-section-3',title:'가구와 모션을 게임에 맞추는 작업',body:'첫 지역에 놓을 가구를 언리얼로 옮기자 천 이불이 코팅한 것처럼 반짝였습니다. 기존 투척 동작도 다른 캐릭터에 적용한 뒤 팔의 높이와 몸통 자세를 다시 확인해야 했습니다.',related:['bastatia-furniture','motion']},
        {id:'planning-retrospective',title:'기획 범위를 돌아보며',body:[
          '개발이 막바지에 접어든 지금, PADO는 두 지역으로 마무리될 것 같습니다. 돌이켜보면 새 지역에 무엇을 담을지는 구체적으로 그렸지만, 지역 하나를 완성하는 데 필요한 시간과 비용은 막연하게 잡았습니다. 특히 구매한 에셋도 게임에 어울리게 손보는 데 시간이 들었고, 팀에서 직접 수정할 수 있는 범위와 구매 예산에는 한계가 있었습니다.',
          '다음에 기획을 맡으면 팀이 직접 만들 수 있는 것, 외부 에셋을 활용하면 가능한 것, 이번 일정에는 담기 어려운 것을 초기에 팀원들과 구분하겠습니다. 그 기준으로 꼭 보여주고 싶은 플레이부터 정하고, 끝까지 완성할 수 있는 범위를 잡겠습니다.'
-       ]}
+       ]},
+       {id:'project-section-3',title:'그 밖에 참여한 작업 · 가구와 모션',body:'첫 지역에 놓을 가구를 언리얼로 옮기자 천 이불이 코팅한 것처럼 반짝였습니다. 기존 투척 동작도 다른 캐릭터에 적용한 뒤 팔의 높이와 몸통 자세를 다시 확인해야 했습니다.',related:['bastatia-furniture','motion']}
      ]
     },
     {
@@ -135,7 +136,7 @@ window.PORTFOLIO = {
     {id:'icons',number:'02',name:'아이템 아이콘 생성기',category:'tool',kind:'Unreal Editor 플러그인',
      parent:'ft',
      headline:'아이템마다 카메라와 조명을 맞추고 이미지를 저장하던 반복 작업을 줄이기 위해 만들었습니다.',
-     summary:'여러 아이템을 같은 설정으로 촬영하고 구도가 맞지 않는 것만 보정하는 Unreal Editor 도구입니다.',role:'도구 기획 · 촬영 기준 결정 · AI와 구현',
+     summary:'여러 아이템을 같은 설정으로 촬영하고 구도가 맞지 않는 것만 보정하는 Unreal Editor 도구입니다.',role:'도구 기획 · 촬영 기준 결정 · 에디터 플러그인 구현(AI 코딩 도구 활용)',
      poster:'assets/icon-tool.webp',coverVideo:'assets/icon-tool.mp4',
      visualStory:{title:'여섯 모델에 같은 설정을 쓰고, 부채만 다시 맞추기',frames:[
        {src:'assets/icon-batch-list.webp',title:'여섯 모델을 한 목록에',caption:'출력 크기와 투명 배경을 한 번 정하면 목록에 담은 여섯 모델에 함께 적용됩니다.',alt:'모델 여섯 개가 체크된 목록과 선택한 빨간 모델의 투명 배경 미리보기'},
@@ -147,8 +148,42 @@ window.PORTFOLIO = {
        {label:'부채 구도 보정',src:'assets/icon-result.mp4',poster:'assets/icon-result.webp',caption:'부채 하나를 돌려 보며 손잡이와 부챗살이 함께 보이는 각도를 고릅니다.'}
      ],
      sections:[
-       {title:'한 장씩 촬영하던 아이콘을 한꺼번에 저장하기',body:'여러 아이템에 공통 조명과 출력 크기를 한 번에 적용합니다. 구도가 어색한 아이템만 미리보기에서 각도나 위치를 고친 뒤 ‘전체 생성’을 누르면 아이콘이 차례로 저장됩니다.',links:[{url:'https://think95592.tistory.com/106',label:'촬영·저장 방식 개발 기록'}]},
-       {title:'다른 게임에서도 같은 도구 쓰기',body:'처음에는 Mya cat의 아이템 데이터에 맞춰 만든 기능이었습니다. 다른 게임에서도 쓸 수 있도록 3D 모델을 아이콘으로 만드는 부분을 플러그인으로 분리했습니다. 생성한 이미지를 어느 아이템에 연결할지는 각 게임에서 정합니다. 언리얼 5.7에서 빌드했고, 5.8에서는 플러그인만 따로 패키징했습니다.',links:[{url:'https://github.com/wns96096-ui/UE-Item-Icon-Generator',label:'GitHub에서 플러그인 보기'}]}
+       {title:'한 장씩 촬영하던 아이콘을 한꺼번에 저장하기',body:'여러 아이템에 공통 조명과 출력 크기를 한 번에 적용합니다. 구도가 어색한 아이템만 미리보기에서 각도나 위치를 고친 뒤 ‘전체 생성’을 누르면 아이콘이 차례로 저장됩니다.',links:[{url:'https://think95592.tistory.com/106',label:'촬영·저장 방식 개발 기록'}],
+        code:{file:'ItemIconBatchJob.cpp',url:'https://github.com/wns96096-ui/UE-Item-Icon-Generator/blob/main/Source/ItemIconGeneratorEditor/Private/ItemIconBatchJob.cpp',note:'아이콘 한 장을 만들 때마다 에셋 컴파일을 기다리면 수가 늘수록 느려집니다. 일괄 작업은 시작할 때 한 번만 컴파일을 끝내고, 에디터 티커에서 한 틱에 아이템 하나씩 처리해 생성 중에도 에디터가 멈추지 않고 취소할 수 있게 했습니다.',source:`void UItemIconBatchJob::PrepareBatch()
+{
+	for (int32 ItemIndex = 0; ItemIndex < BatchRequest.Items.Num(); ++ItemIndex)
+	{
+		LoadedMeshes[ItemIndex] = BatchRequest.Items[ItemIndex].StaticMesh.LoadSynchronous();
+	}
+
+	// A batch pays the asset/material compilation cost once instead of once per icon.
+	FAssetCompilingManager::Get().FinishAllCompilation();
+	Progress.State = EItemIconBatchState::Running;
+	BroadcastProgress();
+}
+
+bool UItemIconBatchJob::Tick(float DeltaTime)
+{
+	if (bCancellationRequested)
+	{
+		MarkRemainingCancelled();
+		FinishBatch(true, false);
+		return false;
+	}
+	if (Progress.State == EItemIconBatchState::Preparing) { PrepareBatch(); return IsRunning(); }
+	if (Progress.State == EItemIconBatchState::Running)   { ProcessNextItem(); return IsRunning(); }
+	return false;
+}`}},
+       {title:'다른 게임에서도 같은 도구 쓰기',body:'처음에는 Mya cat의 아이템 데이터에 맞춰 만든 기능이었습니다. 다른 게임에서도 쓸 수 있도록 3D 모델을 아이콘으로 만드는 부분을 플러그인으로 분리했습니다. 생성한 이미지를 어느 아이템에 연결할지는 각 게임에서 정합니다. 언리얼 5.7에서 빌드했고, 5.8에서는 플러그인만 따로 패키징했습니다.',links:[{url:'https://github.com/wns96096-ui/UE-Item-Icon-Generator',label:'GitHub에서 플러그인 보기'}],
+        code:{file:'ItemIconPreviewRenderer.cpp',url:'https://github.com/wns96096-ui/UE-Item-Icon-Generator/blob/main/Source/ItemIconGeneratorEditor/Private/ItemIconPreviewRenderer.cpp',note:'다른 프로젝트의 모델은 피벗이 모델 중심에 있다는 보장이 없습니다. 카메라가 에셋의 피벗 대신 실제로 그려지는 범위(Bounds)의 중심을 보도록 해, 피벗이 치우친 모델도 돌렸을 때 화면 가운데에 남게 했습니다.',source:`const FBoxSphereBounds Bounds = MeshComponent->Bounds;
+// Frame the rendered geometry rather than the imported asset pivot. This keeps
+// off-center meshes visually anchored while they are rotated in the preview.
+const FVector TargetLocation = Bounds.Origin + Settings.CameraTargetOffset;
+const float Radius = FMath::Max(Bounds.SphereRadius, 10.0f);
+const float CameraDistance = Radius * FMath::Max(Settings.CameraDistanceMultiplier, 0.01f);
+const FRotator CameraOrbitRotation(
+	FMath::Clamp(Settings.CameraPitch, -89.0f, 89.0f), Settings.CameraYaw, 0.0f);
+const FVector CameraLocation = TargetLocation - CameraOrbitRotation.Vector() * CameraDistance;`}}
      ]
     },
     {id:'ft',name:'ProjectFT',gameTitle:'Mya cat',category:'game',kind:'3인칭 슈팅 · 수집·제작 RPG',tag:'팀 프로젝트',
@@ -163,7 +198,7 @@ window.PORTFOLIO = {
        {src:'assets/ft-bat-recipe.webp',title:'작업대에서 확인한 야구 방망이',caption:'야구 방망이를 고르면 방금 의뢰에서 본 두 물건이 제작 재료로 나옵니다.',alt:'야구 방망이의 레시피 상세에 젓가락 한 개와 자이로볼 한 개, 제작하기 버튼이 표시된다.'},
        {src:'assets/ft-bat-storage.webp',title:'가방과 창고에 나뉜 재료',caption:'자이로볼은 왼쪽 가방에, 젓가락은 오른쪽 창고에 있습니다. 이렇게 나뉘어 있어도 제작할 때는 두 곳의 수량을 합산하도록 했습니다.',alt:'내 아이템 목록 아래에 자이로볼 한 개가, 창고의 두 번째 줄에 젓가락 한 개가 보인다.'}
      ]},
-     headline:'다음 플레이를 준비하는 허브.',summary:'창고·제작·상점·퀘스트가 하나의 플레이 흐름으로 이어지게 했습니다.',role:'허브 기획 정리 · 데이터 연결 · AI 구현 진행',
+     headline:'다음 플레이를 준비하는 허브.',summary:'창고·제작·상점·퀘스트가 하나의 플레이 흐름으로 이어지게 했습니다.',role:'거점 규칙 설계 · 데이터 연결 · 구현(AI 코딩 도구 활용)',
      poster:'assets/ft-hub.webp',coverVideo:'assets/ft-hub.mp4',
      mediaTitle:'장보기 의뢰를 받고 마트에 다녀오기',
      media:[
@@ -171,7 +206,7 @@ window.PORTFOLIO = {
        {label:'마트 탐색과 귀환 · 6:57',src:'assets/ft-play/index.m3u8',poster:'assets/ft-play.webp',scope:'팀 전체 플레이',caption:'거점에서 장비를 챙겨 마트로 나갑니다. 탐색을 마친 고양이가 돌아와 상점과 창고를 다시 이용하는 흐름을 볼 수 있습니다.'}
      ],
      sections:[
-       {id:'project-section-2',title:'창고에 넣은 물자도 바로 쓰도록',body:'제작할 때마다 창고에 둔 재료를 꺼내야 하면 거점에서 같은 일을 반복하게 됩니다. 가방과 창고의 재료를 함께 쓰는 규칙을 정하고 AI와 구현했습니다. 가방의 재료부터 쓰고 부족한 만큼만 창고에서 가져오며, 완성품을 지급하지 못하면 재료를 원래 보관함에 돌려놓습니다.'},
+       {id:'project-section-2',title:'창고에 넣은 물자도 바로 쓰도록',body:'제작할 때마다 창고에 둔 재료를 꺼내야 하면 거점에서 같은 일을 반복하게 됩니다. 가방과 창고의 재료를 함께 쓰는 규칙을 정하고, AI 코딩 도구를 활용해 구현했습니다. 가방의 재료부터 쓰고 부족한 만큼만 창고에서 가져오며, 완성품을 지급하지 못하면 재료를 원래 보관함에 돌려놓습니다.'},
        {id:'project-section-3',title:'귀환 뒤에도 이어지는 의뢰',body:'귀환하면 상점의 무작위 상품과 중고거래 목록을 갱신합니다. 모은 아이템으로 의뢰를 마치면 후속 의뢰를 열고, 진행 중인 의뢰는 저장해 다음 접속 때 이어갈 수 있게 했습니다.',links:[{url:'https://think95592.tistory.com/83',label:'거점 시스템과 저장·복구 개발 기록'}]},
        {id:'project-section-4',title:'아이템 이미지 제작에 쓴 도구',related:['icons']}
      ]
@@ -188,7 +223,7 @@ window.PORTFOLIO = {
        {src:'assets/kc-lobby-before-save.webp',title:'저장 전, 파란 팀에서 본 모습',caption:'같은 순간 상대 플레이어의 로비에서는 빨간 캐릭터가 아직 흰 앞치마를 입고 있습니다.',alt:'파란 팀 로비에서 257번 빨간 캐릭터와 258번 파란 캐릭터가 모두 흰 앞치마를 입고 서 있다.'},
        {src:'assets/kc-lobby-after-save.webp',title:'저장 후, 같은 로비',caption:'그림을 저장하자 파란 팀 화면에도 빨간 캐릭터의 검은 앞치마와 별 모양 눈이 나타납니다.',alt:'같은 파란 팀 로비에서 257번 캐릭터의 앞치마는 검게 바뀌고 눈에는 흰 별이 보인다. 옆의 파란 캐릭터는 흰 앞치마를 입고 있다.'}
      ]},
-     headline:'함께 기획한 게임에서, 내가 그린 모습으로.',summary:'팀장으로 공동 기획을 이끌고, 직접 그린 외형을 게임에 연결했습니다.',role:'팀장 · 공동 기획 진행 · 커스터마이징 · AI 구현 진행',
+     headline:'함께 기획한 게임에서, 내가 그린 모습으로.',summary:'팀장으로 공동 기획을 이끌고, 직접 그린 외형을 게임에 연결했습니다.',role:'팀장 · 공동 기획 진행 · 커스터마이징 구현(AI 코딩 도구 활용)',
      poster:'assets/kc-custom.webp',coverVideo:'assets/kc-custom.mp4',
      mediaTitle:'로비에서 꾸민 캐릭터로 팀 대전까지',
      media:[
@@ -196,7 +231,7 @@ window.PORTFOLIO = {
        {label:'팀 대전 · 3:06',src:'assets/kc-play/index.m3u8',poster:'assets/kc-play.webp',scope:'팀 전체 플레이',caption:'여섯 캐릭터가 로비에서 준비를 마치고 경기장에 들어갑니다. 재료를 옮기며 상대를 방해하는 플레이부터 승패 화면까지 이어집니다.'}
      ],
      sections:[
-       {title:'직접 그린 캐릭터로 경기까지',body:'플레이어가 그림을 저장하면 완성된 외형을 압축해 다른 참가자에게 보냅니다. 캐릭터에 그리는 기능은 MeshPaintingCore 플러그인을 사용했고, 로비와 경기장에서 같은 그림을 불러오도록 AI와 구현했습니다.'},
+       {title:'직접 그린 캐릭터로 경기까지',body:'플레이어가 그림을 저장하면 완성된 외형을 압축해 다른 참가자에게 보냅니다. 캐릭터에 그리는 기능은 MeshPaintingCore 플러그인을 사용했고, 로비와 경기장에서 같은 그림을 불러오도록 AI 코딩 도구를 활용해 구현했습니다.'},
        {title:'로비에 다시 들어와도 그림을 알아보도록',body:'로비에 다시 들어오면 게임이 캐릭터 이름 끝에 새 번호를 붙여, 이미 저장한 그림도 처음 보는 그림으로 처리했습니다. 저장하거나 전송할 때는 이름에서 이 번호를 빼고, 번호가 바뀌어도 같은 그림으로 인식하는지 검사하도록 했습니다.',links:[{url:'https://think95592.tistory.com/111',label:'외형 저장과 동기화 개발 기록'}]},
        {title:'상대를 향한 채 움직이는 조작',body:'경기장에서는 재료를 나르는 상대를 견제하면서 공격도 피해야 합니다. 이동과 마우스 방향 회전을 나눠 옆으로 피하면서 상대를 계속 겨눌 수 있게 했습니다. 대시 직후에도 공격 입력이 이어지도록 고치고, 기본 공격의 적중은 서버에서 판정하게 했습니다.'}
      ]

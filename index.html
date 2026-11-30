@@ -5,15 +5,15 @@
   <meta name="description" content="게임 클라이언트 개발자 이경준의 포트폴리오. PADO의 전체 기획과 게임 UI 개발, Mya cat의 거점 시스템, 멀티플레이 외형 공유와 Unity 개인작을 소개합니다.">
   <meta name="theme-color" content="#f4f3ed"><meta property="og:title" content="이경준 · 게임 클라이언트 개발 포트폴리오"><meta property="og:description" content="이경준이 팀 프로젝트에서 맡은 기획과 클라이언트 개발, 개인작에서 시험한 플레이를 실제 게임 화면과 함께 소개합니다.">
   <title>이경준 · 게임 클라이언트 개발 포트폴리오</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="home.css?v=20261130-project-process">
-  <link rel="stylesheet" href="projects.css?v=20261130-reading-order">
-  <script defer src="vendor/hls.min.js"></script><script defer src="content.js?v=20261130-reading-order"></script><script defer src="app.js?v=20261130-reading-order"></script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="home.css?v=20261130-about">
+  <link rel="stylesheet" href="projects.css?v=20261130-code">
+  <script defer src="vendor/hls.min.js"></script><script defer src="content.js?v=20261130-code"></script><script defer src="app.js?v=20261130-code"></script>
 </head>
 <body>
   <a class="skip-link" href="#work">프로젝트로 바로 가기</a>
   <header class="site-header"><div class="header-inner">
     <a class="brand" href="./" aria-label="이경준 포트폴리오 처음으로"><span class="brand-symbol" aria-hidden="true">k.</span><span>이경준</span></a>
-    <nav aria-label="주요 메뉴"><a href="./#work">팀 프로젝트</a><a href="./#personal-projects">개인 프로젝트</a></nav>
+    <nav aria-label="주요 메뉴"><a href="./#work">팀 프로젝트</a><a href="./#personal-projects">개인 프로젝트</a><a href="./#about">소개</a></nav>
   </div></header>
   <main id="top">
     <div id="home-content">
@@ -46,6 +46,32 @@
       <div class="section-heading"><h2 id="personal-projects-title">개인 프로젝트</h2></div>
       <div id="personal-project-grid" class="lead-projects"></div>
       <noscript><p>해륜 실물 감정소 · 종이병사 공방 · 치킨좋아. 플레이 영상을 보려면 JavaScript를 활성화해 주세요.</p></noscript>
+    </section>
+
+    <section id="about" class="work-section about-me wrap" aria-labelledby="about-title">
+      <div class="section-heading"><h2 id="about-title">소개</h2></div>
+      <div class="about-me-grid">
+        <div>
+          <h3>다루는 기술</h3>
+          <dl class="skill-list">
+            <div><dt>Unreal Engine 5 · C++</dt><dd>게임 UI(UMG·위젯 블루프린트), MVVM으로 화면과 데이터 분리, 플레이어 조작</dd></div>
+            <div><dt>멀티플레이</dt><dd>서버 판정, RPC와 상태 복제, 플레이어 외형 동기화</dd></div>
+            <div><dt>에디터 도구</dt><dd>Slate 패널을 가진 에디터 플러그인 제작과 자동화 테스트</dd></div>
+            <div><dt>성능 확인</dt><dd>게임 스레드 CPU 시간을 상황별로 측정해 변경 전후 비교</dd></div>
+            <div><dt>그 밖에</dt><dd>Unity로 개인 프로토타입 제작</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3>코드와 개발 기록</h3>
+          <ul class="about-links">
+            <li><a href="https://github.com/wns96096-ui/UE-Item-Icon-Generator" target="_blank" rel="noopener noreferrer">아이템 아이콘 생성기 플러그인 <span aria-hidden="true">↗</span></a><small>UE 에디터 플러그인 · Slate · 일괄 생성 · 자동화 테스트</small></li>
+            <li><a href="https://github.com/wns96096-ui/AS-6-MyBaseball" target="_blank" rel="noopener noreferrer">MYBaseball <span aria-hidden="true">↗</span></a><small>UE 5.7 C++ 2인 멀티플레이 · 서버 권위 판정 · GameState·PlayerState 복제</small></li>
+            <li><a href="https://think95592.tistory.com/" target="_blank" rel="noopener noreferrer">개발 블로그 <span aria-hidden="true">↗</span></a><small>프로젝트별 구현 과정과 문제 해결 기록</small></li>
+            <li><a href="https://github.com/wns96096-ui" target="_blank" rel="noopener noreferrer">GitHub 전체 <span aria-hidden="true">↗</span></a></li>
+          </ul>
+          <p class="about-contact">연락처 <span>wns96096@gmail.com</span></p>
+        </div>
+      </div>
     </section>
 
     </div>

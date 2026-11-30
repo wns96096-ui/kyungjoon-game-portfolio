@@ -167,3 +167,15 @@
   .detail-media-links { margin-top: -7px; }
   .rejected-clips-grid { grid-template-columns: 1fr; }
 }
+.about-me-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;border-top:1px solid var(--line);padding-top:28px}
+.about-me h3{font-size:17px;margin:0 0 16px}
+.skill-list{margin:0;display:grid;gap:14px}
+.skill-list dt{font-weight:700;font-size:14px}
+.skill-list dd{margin:2px 0 0;color:var(--soft);font-size:14px;line-height:1.7}
+.about-links{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.about-links a{font-weight:700;font-size:14px;border-bottom:1px solid var(--ink)}
+.about-links a:hover{color:var(--orange)}
+.about-links small{display:block;color:var(--soft);font-size:13px;margin-top:4px}
+.about-contact{margin:26px 0 0;font-size:14px;color:var(--soft)}
+.about-contact span{color:var(--ink);font-weight:700;margin-left:8px}
+@media(max-width:850px){.about-me-grid{grid-template-columns:1fr;gap:32px}}
