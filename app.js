@@ -187,14 +187,34 @@
       <p class="dialog-kicker">${esc(p.kind)}${p.tag ? ` · ${esc(p.tag)}` : ''}</p>
       <h1 id="project-title">${esc(projectName(p))}</h1>
       ${p.highlights?.length ? `<nav class="project-highlights" aria-label="핵심 성과 바로가기">${p.highlights.map(h => `<a href="${esc(h.href)}"><strong>${esc(h.value)}</strong><span>${esc(h.label)}</span></a>`).join('')}</nav>` : ''}
+      ${p.gameShots ? renderGameShots(p.gameShots) : ''}
       ${leadMedia}
       ${introduction}
       ${facts}
       ${(p.openingSections ?? []).map(renderProjectSection).join('')}
       ${p.visualStory ? renderVisualStory(p.visualStory) : ''}
       ${p.uiEvolution ? renderUiEvolution(p.uiEvolution) : ''}
-      ${(p.sections ?? []).map(renderProjectSection).join('')}`;
+      ${(p.sections ?? []).map(renderProjectSection).join('')}
+      ${renderNextProject(p)}`;
     if (!imagesOnly) renderMedia(p.media.findIndex(media => media.src));
+  }
+
+  function renderGameShots(shots) {
+    return `<section class="game-shots" aria-labelledby="game-shots-title">
+      <h2 id="game-shots-title">${esc(shots.title)}</h2>
+      <div class="game-shots-grid" data-count="${shots.frames.length}">${shots.frames.map(renderStoryFrame).join('')}</div>
+    </section>`;
+  }
+
+  const projectOrder = ['pado', 'ft', 'kc', 'antique-counter', 'soldier-factory', 'chicken-company'];
+  function renderNextProject(p) {
+    const index = projectOrder.indexOf(p.id);
+    if (index < 0) return '';
+    const next = data.projects.find(project => project.id === projectOrder[(index + 1) % projectOrder.length]);
+    return `<nav class="next-project" aria-label="다음 프로젝트">
+      <a href="${projectUrl(next.id)}"><small>다음 프로젝트${next.personal ? ' · 개인' : ''}</small><strong>${esc(projectName(next))}</strong><span aria-hidden="true">→</span></a>
+      <a class="next-home" href="./#work">전체 목록</a>
+    </nav>`;
   }
 
   function renderRelated(ids) {

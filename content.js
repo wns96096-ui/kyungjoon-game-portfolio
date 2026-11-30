@@ -188,7 +188,12 @@ const FRotator CameraOrbitRotation(
 const FVector CameraLocation = TargetLocation - CameraOrbitRotation.Vector() * CameraDistance;`}}
      ]
     },
-    {id:'ft',name:'ProjectFT',gameTitle:'Mya cat',category:'game',kind:'3인칭 익스트랙션 · 마트 파밍·제작',tag:'팀 프로젝트',
+    {id:'ft',name:'ProjectFT',gameTitle:'Mya cat',
+     highlights:[{value:'가방 + 창고',label:'두 보관함의 재료를 합산해 제작',href:'#project-section-2'},{value:'후속 의뢰·저장',label:'귀환 뒤 의뢰를 잇고 다음 접속에 복구',href:'#project-section-3'},{value:'에디터 플러그인',label:'아이콘 일괄 생성 도구 제작·공개',href:'?project=icons'}],
+     gameShots:{title:'게임 한눈에 보기',frames:[
+       {src:'assets/ft-shot-title.webp',title:'시작 화면',caption:'고양이가 마트에서 물건을 털어 오는 익스트랙션 게임입니다.',alt:'마트 진열대 앞에 검은 고양이가 서 있고 오른쪽에 Mya Cat 로고와 새로 시작·이어하기 메뉴가 보인다.'},
+       {src:'assets/ft-shot-shelf.webp',title:'마트에서 물건 털기',caption:'적을 피해 선반을 뒤지고, 의뢰 목표를 채운 뒤 마트에서 탈출합니다.',alt:'고양이가 선반 앞에서 탐색 진행도 25% 창을 띄우고, 왼쪽에는 의뢰 목표, 오른쪽 멀리에는 적이 보인다.'}
+     ]},category:'game',kind:'3인칭 익스트랙션 · 마트 파밍·제작',tag:'팀 프로젝트',
      overview:'고양이가 마트에서 물자를 모아 거점으로 돌아옵니다. 가져온 물자로 물건을 만들거나 거래하고, 의뢰를 해결하며 독립을 준비합니다.',
      facts:[['플랫폼','Windows'],['개발 기간','1개월'],['팀 구성','6명'],['개발 환경','Unreal Engine 5.7.4 · C++']],
      homeRole:'거점 UI · 제작·거래 · 퀘스트 시스템',
@@ -213,7 +218,13 @@ const FVector CameraLocation = TargetLocation - CameraOrbitRotation.Vector() * C
        {id:'project-section-4',title:'아이템 이미지 제작에 쓴 도구',related:['icons']}
      ]
     },
-    {id:'kc',name:'ProjectKC',gameTitle:'후라이팬 갈기고 튀어',category:'game',kind:'탑다운 멀티플레이 요리 파티 게임',tag:'팀 프로젝트',
+    {id:'kc',name:'ProjectKC',gameTitle:'후라이팬 갈기고 튀어',
+     highlights:[{value:'직접 그린 외형',label:'6인 로비와 경기장에 같은 그림 동기화',href:'#visual-story-title'},{value:'팀장 · 공동 기획',label:'후보 비교와 투표로 대전 규칙 결정',href:'#project-section-4'},{value:'조작과 서버 판정',label:'겨누며 피하는 이동, 공격 적중은 서버에서',href:'#project-section-3'}],
+     gameShots:{title:'게임 한눈에 보기',frames:[
+       {src:'assets/kc-shot-arena.webp',title:'요리 재료 쟁탈전',caption:'두 팀이 경기장에서 재료를 모아 주문받은 요리를 완성합니다. 도구로 상대를 방해하거나 우리 팀을 돕고, 직접 공격할 수도 있습니다.',alt:'원형 경기장 위에 토마토·당근·소 같은 재료와 캐릭터들이 있고, 위에 남은 시간과 0 대 0 점수가 보인다.'},
+       {src:'assets/kc-shot-lobby.webp',title:'꾸민 캐릭터로 모인 로비',caption:'참가자 여섯 명이 저마다 꾸민 모습으로 준비를 마칩니다.',alt:'빨간 팀과 파란 팀 캐릭터 여섯이 READY 표시와 함께 서 있다.'},
+       {src:'assets/kc-shot-submit.webp',title:'완성한 재료 제출',caption:'재료를 냄비로 가져가 제출하면 왼쪽 주문 목록의 요리가 채워집니다.',alt:'캐릭터가 오이를 들고 주황색 냄비 앞에 서 있고, 냄비 위에 E Submit 안내가 떠 있다.'}
+     ]},category:'game',kind:'탑다운 멀티플레이 요리 파티 게임',tag:'팀 프로젝트',
      overview:'로비에서 캐릭터의 눈과 앞치마를 직접 꾸미고 경기장에 들어갑니다. 경기장에서는 팀원과 재료를 모아 요리를 완성하고, 도구로 상대 팀을 방해하거나 우리 팀을 돕고 직접 공격할 수도 있습니다.',
      facts:[['플랫폼','Windows'],['개발 기간','2026.08.18–09.16'],['팀 구성','6명'],['개발 환경','Unreal Engine 5.8 · C++']],
      homeRole:'팀장 · 공동 기획 · 플레이어 조작과 전투 · 캐릭터 외형 공유',
