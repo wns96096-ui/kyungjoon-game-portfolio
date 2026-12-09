@@ -215,3 +215,14 @@
 .copy-email{background:transparent;color:var(--ink);gap:8px}
 .copy-label{padding:2px 8px;border-radius:12px;background:#e3e6d9;font-size:.75rem}
 .copy-email.copied .copy-label{background:var(--accent)}
+.trailer-feature{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(18px,2.4vw,36px);align-items:center;margin:0 0 clamp(16px,2.1vw,30px);padding:clamp(12px,1.4vw,18px);border-radius:10px;background:#101a17;color:#f4f3ed}
+.trailer-feature video{width:100%;aspect-ratio:16/9;border-radius:6px;background:#000}
+.trailer-feature figcaption{padding-right:clamp(4px,1vw,14px)}
+.trailer-kind{margin:0;color:#c3d3c6;font-size:.8125rem}
+.trailer-feature h3{margin:4px 0 12px;color:var(--accent);font:500 clamp(1.7rem,2.6vw,2.5rem)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.trailer-feature figcaption p{font-size:.9375rem;line-height:1.7;color:#e5ece3}
+.trailer-feature .trailer-tools{font-size:.8125rem;color:#a9b9ab;border-top:1px solid #ffffff22;padding-top:10px}
+.trailer-link{display:inline-flex;gap:6px;margin-top:4px;font-size:.875rem;font-weight:700;border-bottom:1px solid #899c88}
+.trailer-link:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:900px){.trailer-feature{grid-template-columns:1fr}}
+.trailer-links{display:flex;flex-wrap:wrap;gap:10px 22px}

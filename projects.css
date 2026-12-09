@@ -134,7 +134,7 @@
 .code-snippet figcaption a{border-bottom:1px solid var(--line)}
 .code-snippet figcaption a:hover{color:var(--orange)}
 .code-snippet pre{margin:0;padding:16px 18px;background:#14201d;color:#e6ecdf;border-radius:8px;overflow-x:auto;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}
-.project-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 26px}
+.project-highlights{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:6px 0 26px}
 .project-highlights a{display:block;padding:14px 16px;border-radius:8px;background:#18312c;color:#f4f3ed;transition:background .15s}
 .project-highlights a:hover{background:#233d35}
 .project-highlights strong{display:block;color:var(--accent);font-size:1.35rem;line-height:1.25}
