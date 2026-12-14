@@ -37,7 +37,6 @@
       </div>
     </a>`).join('');
   $('#project-grid').innerHTML = projectCards(data.projects.filter(project => project.overview && !project.personal && project.id !== 'pado'));
-  $('#personal-project-grid').innerHTML = projectCards(data.projects.filter(project => project.personal));
   projectPage.addEventListener('click', event => {
     const beforeOption = event.target.closest('[data-before-option]');
     if (beforeOption) selectBeforeOption(beforeOption);
@@ -222,7 +221,7 @@
     </section>`;
   }
 
-  const projectOrder = ['pado', 'ft', 'kc', 'antique-counter', 'soldier-factory', 'chicken-company'];
+  const projectOrder = ['pado', 'ft', 'kc'];
   function renderNextProject(p) {
     const index = projectOrder.indexOf(p.id);
     if (index < 0) return '';
