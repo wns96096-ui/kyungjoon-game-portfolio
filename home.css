@@ -226,3 +226,18 @@
 .trailer-link:hover{color:var(--accent);border-color:var(--accent)}
 @media(max-width:900px){.trailer-feature{grid-template-columns:1fr}}
 .trailer-links{display:flex;flex-wrap:wrap;gap:10px 22px}
+.skills-section{padding-top:clamp(22px,3vw,40px);padding-bottom:clamp(24px,3vw,40px)}
+.skills-section .section-heading{align-items:flex-end}
+.skills-section .section-heading p{max-width:28em;text-align:right}
+.skill-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.skill-card{padding:18px 18px 16px;border:1px solid var(--line);border-radius:10px;background:#fafaf5;display:flex;flex-direction:column}
+.skill-card h3{margin:0 0 6px;font-size:1.15rem;letter-spacing:-.02em}
+.skill-card>p{margin:0 0 12px;color:var(--soft);font-size:.875rem;line-height:1.6}
+.skill-card ul{list-style:none;margin:auto 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:7px}
+.skill-card li a{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;font-weight:650;line-height:1.45}
+.skill-card li a span{color:var(--soft)}
+.skill-card li a:hover{color:var(--orange)}
+.skill-card li a:hover span{color:var(--orange)}
+@media(max-width:1150px){.skill-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.skill-cards{grid-template-columns:1fr 1fr}.skills-section .section-heading{flex-direction:column;align-items:flex-start}.skills-section .section-heading p{text-align:left}}
+@media(max-width:520px){.skill-cards{grid-template-columns:1fr}nav{gap:12px!important}}

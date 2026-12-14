@@ -333,5 +333,6 @@
     $('.skip-link').href = '#project-title';
     document.title = `${projectName(selectedProject)} · 이경준 포트폴리오`;
     renderProject(selectedProject);
+    if (location.hash) requestAnimationFrame(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:'instant'}));
   }
 })();
