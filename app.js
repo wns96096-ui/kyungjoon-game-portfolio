@@ -185,7 +185,7 @@
             <em class="visually-hidden">${OWNER[n.owner]}</em>
           </div>`).join('')}</div>
           <p class="legend"><span class="lg lg-me"></span>주로 구현 <span class="lg lg-part"></span>일부 구현 <span class="lg lg-team"></span>팀원 구현</p>
-          <p class="arch-foot">커밋 기록 기준으로 구분했습니다. 구현에는 AI 코딩 도구를 활용했고, 구조 설계와 규칙 결정, 실제 동작·성능 검증을 직접 맡았습니다.</p>
+          <p class="arch-foot">${esc(a.foot ?? '커밋 기록 기준으로 구분했습니다. 구현에는 AI 코딩 도구를 활용했고, 구조 설계와 규칙 결정, 실제 동작·성능 검증을 직접 맡았습니다.')}</p>
         </div>
       </div>
     </section>`;
@@ -200,6 +200,7 @@
         <div class="step"><h4><span>01</span>목표</h4><p>${esc(f.goal)}</p></div>
         <div class="step"><h4><span>02</span>설계 · 구현</h4><p>${esc(f.design)}</p></div>
         <div class="step"><h4><span>03</span>결과</h4><p>${esc(f.result)}</p></div>
+        ${f.links?.length ? `<p class="feature-links">${f.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">▶ ${esc(l.label)} ↗</a>`).join('')}</p>` : ''}
       </div>
       ${visual ? `<div class="feature-visual">${visual}</div>` : ''}
     </article>`;

@@ -826,7 +826,13 @@ window.PORTFOLIO = {
      "src": "assets/kc-custom.mp4",
      "poster": "assets/kc-custom.webp",
      "scope": "내 담당 작업",
-     "caption": "왼쪽 플레이어가 눈과 앞치마를 꾸며 저장합니다. 저장 후에는 오른쪽 로비에서도 같은 빨간 캐릭터의 앞치마가 검게 바뀝니다."
+     "caption": "왼쪽 플레이어가 눈과 앞치마를 꾸며 저장합니다. 저장 후에는 오른쪽 로비에서도 같은 빨간 캐릭터의 앞치마가 검게 바뀝니다.",
+     "links": [
+      {
+       "label": "커스터마이징 시연 영상 (YouTube)",
+       "url": "https://www.youtube.com/watch?v=wCSa-LrKmb4"
+      }
+     ]
     },
     {
      "label": "팀 대전 · 3:06",
@@ -896,27 +902,27 @@ window.PORTFOLIO = {
    "role": "팀장 · 공동 기획 진행 · 커스터마이징 구현(AI 코딩 도구 활용)",
    "cardStory": "로비에서 직접 그린 눈과 앞치마가 다른 참가자의 화면과 경기장에도 보이도록 연결했습니다.",
    "number": "03",
-   "intro": "2~6인이 온라인으로 즐기는 캐주얼 난투 요리 대전 게임입니다. 제한 시간 동안 팀 냄비에 재료를 넣어 점수를 얻고, 후라이팬 같은 도구로 상대 팀을 방해합니다. 팀장으로 기획을 이끌고, 로비에서 직접 그린 캐릭터 외형이 모든 참가자에게 보이도록 저장·동기화를 만들었습니다.",
+   "intro": "2~6인이 온라인으로 즐기는 캐주얼 난투 요리 대전 게임입니다. 제한 시간 동안 팀 냄비에 재료를 넣어 점수를 얻고, 후라이팬 같은 도구로 상대 팀을 방해합니다. 팀장으로 기획을 이끌고, 플레이어 조작과 로비에서 직접 그린 캐릭터 외형을 맡았습니다.",
    "cover": "assets/kc-shot-lobby.webp",
    "period": "2026.08 – 2026.09",
    "team": "6명 · 전원 개발",
    "env": "Unreal Engine 5.8 · C++ · Steam OSS",
    "roles": [
     "팀장, 공동 기획 진행",
+    "플레이어 이동·조작과 회전 입력 서버 검증",
     "런타임 메시 페인팅 기반 캐릭터 페인트 커스터마이징",
-    "SaveGame 기반 외형 저장, Descriptor 복제와 청크 RPC 동기화",
-    "플레이어 이동·조작과 렌더 타깃 메모리 최적화"
+    "외형 저장·동기화 최적화와 재입장·로비 이탈 버그 수정"
    ],
    "stats": [
     {
      "value": "16 → 4 MiB",
-     "label": "캐릭터당 페인트 렌더 타깃",
+     "label": "캐릭터당 렌더 타깃 (해상도 기준 계산)",
      "href": "#trouble-rt-memory"
     },
     {
-     "value": "32KB 청크",
-     "label": "ACK 순차 전송으로 외형 동기화",
-     "href": "#feature-chunk-sync"
+     "value": "재입장 · 이탈",
+     "label": "외형 동기화 버그 수정",
+     "href": "#trouble-reenter"
     },
     {
      "value": "2~6인",
@@ -949,13 +955,13 @@ window.PORTFOLIO = {
       "cls": "UKCCustomizationSaveSubsystem",
       "title": "외형 저장",
       "desc": "SaveGame 저장·로드, 버전 호환",
-      "owner": "me"
+      "owner": "part"
      },
      {
       "cls": "UKCCustomizationNetworkComponent",
       "title": "외형 동기화",
       "desc": "청크 업로드·다운로드, ACK, 캐시",
-      "owner": "me"
+      "owner": "part"
      },
      {
       "cls": "AKCPlayerCharacter",
@@ -993,7 +999,8 @@ window.PORTFOLIO = {
       "desc": "경기 HUD, 옵션, 결과 화면",
       "owner": "team"
      }
-    ]
+    ],
+    "foot": "외형 저장·동기화 구조는 AI 코딩 도구(Codex)가 제안한 설계를 바탕으로 했고, 저는 최적화하며 동작을 확인하고 문제를 고쳤기 때문에 일부 구현으로 표시했습니다."
    },
    "features": [
     {
@@ -1009,13 +1016,19 @@ window.PORTFOLIO = {
      "code": {
       "file": "KCPlayerCustomizationComponent.cpp",
       "source": "bool UKCPlayerCustomizationComponent::CreateRuntimeAppearance()\n{\n\tif (IsRuntimeAppearanceReady()) return true;\n\tif (GetNetMode() == NM_DedicatedServer || !CreateRuntimeVisuals())\n\t{\n\t\treturn false;\n\t}\n\tRuntimePaintTarget = NewObject<URuntimeMeshPaintTargetComponent>(\n\t\tGetOwner(), TEXT(\"PaintTarget_PlayerCustomization\"));\n\tRuntimePaintTarget->RuntimeRenderTargetWidth =\n\t\tKCCustomizationNetwork::ExpectedRenderTargetSize;   // 256\n\tRuntimePaintTarget->RuntimeRenderTargetHeight =\n\t\tKCCustomizationNetwork::ExpectedRenderTargetSize;\n\tRuntimePaintTarget->RuntimeRenderTargetFormat = RTF_RGBA16f;\n\tRuntimePaintTarget->bReplicateRuntimePaint = false;\n\t...\n}"
-     }
+     },
+     "links": [
+      {
+       "label": "커스터마이징 시연 영상 (YouTube)",
+       "url": "https://www.youtube.com/watch?v=wCSa-LrKmb4"
+      }
+     ]
     },
     {
      "id": "save-version",
      "title": "외형을 SaveGame에 저장하고 버전을 확인하게 했습니다",
      "goal": "그린 외형은 게임을 다시 켜도 남아야 합니다. 해상도를 512에서 256으로 바꾼 뒤에는 이전 해상도로 저장된 데이터와 새 데이터가 섞이지 않아야 했습니다.",
-     "design": "UKCCustomizationSaveSubsystem이 페인트 기록을 SaveGame 슬롯에 저장합니다. 저장 버전과 대상 스키마 버전을 함께 기록하고, 둘 다 이전 버전인 데이터는 쓸 수 없는 저장으로 판단해 새로 시작하게 했습니다.",
+     "design": "UKCCustomizationSaveSubsystem이 페인트 기록을 SaveGame 슬롯에 저장합니다. 해상도를 바꾸면서 저장 버전과 대상 스키마 버전을 함께 기록하게 하고, 둘 다 이전 버전인 데이터는 쓸 수 없는 저장으로 판단해 새로 시작하게 했습니다.",
      "result": "이전 해상도 저장을 불러와 화면이 깨지는 일 없이, 현재 버전의 외형만 불러오고 전송합니다. 저장·호환 규칙은 자동화 테스트로 확인했습니다.",
      "code": {
       "file": "KCCustomizationSaveSubsystem.cpp",
@@ -1024,10 +1037,10 @@ window.PORTFOLIO = {
     },
     {
      "id": "chunk-sync",
-     "title": "Descriptor 복제와 청크 RPC로 외형을 동기화했습니다",
+     "title": "청크 전송 기반 외형 동기화를 최적화하고 다듬었습니다",
      "goal": "한 플레이어가 저장한 그림이 다른 참가자의 로비와 경기장에도 보여야 했습니다. 그림 데이터는 한 번의 RPC나 프로퍼티 복제로 보내기에는 컸습니다.",
-     "design": "업로드는 PlayerController RPC로 32KB씩 보내고, 서버가 다음 조각을 요청해야 이어서 보냅니다. 서버는 PlayerState에 Revision과 Hash만 복제하고, 받은 쪽은 캐시에 없는 외형만 같은 방식으로 내려받습니다. 순서가 어긋나거나 크기가 맞지 않으면 전송을 중단합니다.",
-     "result": "저장하면 다른 플레이어 화면에도 같은 외형이 나타납니다. ACK 기반 순차 전송으로 ReliableBufferOverflow 없이 최대 6명의 외형을 주고받습니다.",
+     "design": "동기화 구조(PlayerState에는 Revision과 Hash만 복제하고, 그림 데이터는 32KB 조각으로 서버가 다음 조각을 요청할 때마다 보내는 방식)는 Codex가 제안한 설계를 바탕으로 했습니다. 저는 최적화를 진행하며 순서·크기가 맞지 않는 잘못된 요청을 거절하고, 서버의 외형 적용 주기를 조정하고, 아래의 재입장·로비 이탈 문제를 찾아 고쳤습니다.",
+     "result": "저장하면 다른 플레이어 화면에도 같은 외형이 나타나고, 순차 전송으로 ReliableBufferOverflow 없이 최대 6명의 외형을 주고받습니다.",
      "image": {
       "src": "assets/kc-lobby-after-save.webp",
       "alt": "파란 팀 로비에서 빨간 캐릭터의 검은 앞치마와 별 모양 눈이 보이는 화면"
@@ -1058,11 +1071,11 @@ window.PORTFOLIO = {
      "id": "rt-memory",
      "title": "캐릭터마다 16 MiB를 쓰던 페인트 렌더 타깃",
      "metric": "약 16 → 4 MiB",
-     "metricLabel": "캐릭터당 페인트 렌더 타깃 메모리",
-     "problem": "최대 6명이 모이면 캐릭터마다 512×512 RGBA16f 렌더 타깃을 만들어, 그림을 그리지 않은 캐릭터까지 메모리를 썼습니다.",
+     "metricLabel": "캐릭터당 페인트 렌더 타깃 · 해상도 기준 계산값",
+     "problem": "외형을 꾸민 플레이어가 여럿 모이면 렉이 걸리거나 게임이 튕기는 일이 있어 렌더 타깃 사용량을 점검했습니다. 캐릭터마다 512×512 RGBA16f 렌더 타깃을 만들고, 그림을 그리지 않은 캐릭터도 메모리를 쓰고 있었습니다.",
      "cause": "기본 외형이나 빈 슬롯에도 렌더 타깃을 만들고 있었고, 데디케이티드 서버에서도 생성 경로가 열려 있었습니다.",
      "fix": "커스텀 외형이 있을 때만 생성하고 기본 외형으로 바꾸면 해제했습니다. 콘솔 변수로 256 크기를 A/B 비교한 뒤 256을 정식 크기로 바꿨습니다.",
-     "result": "캐릭터당 약 16 MiB에서 약 4 MiB로 줄었습니다. 이전 해상도 저장은 버전 검사로 걸러 화면이 깨지지 않게 했습니다."
+     "result": "해상도 기준으로 계산하면 캐릭터당 약 16 MiB에서 약 4 MiB로 줄어듭니다. 실제 메모리를 프로파일러로 측정하지는 않았고, 이전 해상도 저장은 버전 검사로 걸러 화면이 깨지지 않게 했습니다."
     },
     {
      "id": "reenter",
