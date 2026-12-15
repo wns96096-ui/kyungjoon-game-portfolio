@@ -827,7 +827,13 @@ window.PORTFOLIO = {
      "src": "assets/kc-play/index.m3u8",
      "poster": "assets/kc-play.webp",
      "scope": "팀 전체 플레이",
-     "caption": "여섯 캐릭터가 로비에서 준비를 마치고 경기장에 들어갑니다. 재료를 옮기며 상대를 방해하는 플레이부터 승패 화면까지 이어집니다."
+     "caption": "여섯 캐릭터가 로비에서 준비를 마치고 경기장에 들어갑니다. 재료를 옮기며 상대를 방해하는 플레이부터 승패 화면까지 이어집니다.",
+     "links": [
+      {
+       "label": "YouTube에서 보기",
+       "url": "https://youtu.be/s1rsBfgDFWk"
+      }
+     ]
     }
    ],
    "mediaTitle": "로비에서 꾸민 캐릭터로 팀 대전까지",
@@ -949,7 +955,7 @@ window.PORTFOLIO = {
       "cls": "AKCPlayerCharacter",
       "title": "플레이어 캐릭터",
       "desc": "이동, 마우스 방향 회전, 대시, 상호작용 판정",
-      "owner": "part"
+      "owner": "me"
      },
      {
       "cls": "UKCGA_ActionRuntimeBase",
