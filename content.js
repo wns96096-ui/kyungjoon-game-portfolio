@@ -603,7 +603,13 @@ window.PORTFOLIO = {
      "src": "assets/ft-play/index.m3u8",
      "poster": "assets/ft-play.webp",
      "scope": "팀 전체 플레이",
-     "caption": "거점에서 장비를 챙겨 마트로 나갑니다. 탐색을 마친 고양이가 돌아와 상점과 창고를 다시 이용하는 흐름을 볼 수 있습니다."
+     "caption": "거점에서 장비를 챙겨 마트로 나갑니다. 탐색을 마친 고양이가 돌아와 상점과 창고를 다시 이용하는 흐름을 볼 수 있습니다.",
+     "links": [
+      {
+       "label": "YouTube에서 보기",
+       "url": "https://www.youtube.com/watch?v=UV3bW2WjFFc"
+      }
+     ]
     }
    ],
    "mediaTitle": "장보기 의뢰를 받고 마트에 다녀오기",
