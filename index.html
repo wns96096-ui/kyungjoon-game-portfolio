@@ -2,157 +2,142 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="게임 클라이언트 개발자 이경준의 포트폴리오. PATHFINDER의 전체 기획과 게임 UI 개발, Mya cat의 거점 시스템, 멀티플레이 외형 공유와 에디터 도구를 소개합니다.">
-  <meta name="theme-color" content="#f4f3ed"><meta property="og:title" content="이경준 · 게임 클라이언트 개발 포트폴리오"><meta property="og:description" content="이경준이 팀 프로젝트에서 맡은 기획과 클라이언트 개발을 실제 게임 화면과 측정 결과로 소개합니다.">
+  <meta name="description" content="게임 클라이언트 개발자 이경준의 포트폴리오. PATHFINDER의 기획·PM과 게임 UI, Mya cat의 거점 시스템, 후라이팬 갈기고 튀어의 외형 커스터마이징 동기화를 기능별로 소개합니다.">
+  <meta name="theme-color" content="#ffffff"><meta property="og:title" content="이경준 · 게임 클라이언트 개발 포트폴리오"><meta property="og:description" content="이경준이 팀 프로젝트에서 맡은 기획과 클라이언트 개발을 목표·설계·결과와 코드로 소개합니다.">
   <title>이경준 · 게임 클라이언트 개발 포트폴리오</title>
   <meta property="og:type" content="website"><meta property="og:url" content="https://wns96096-ui.github.io/kyungjoon-game-portfolio/"><meta property="og:image" content="https://wns96096-ui.github.io/kyungjoon-game-portfolio/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://wns96096-ui.github.io/kyungjoon-game-portfolio/">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="home.css?v=20261214-skills">
-  <link rel="stylesheet" href="projects.css?v=20261209-trailer">
-  <script defer src="vendor/hls.min.js"></script><script defer src="content.js?v=20261214-nopersonal"></script><script defer src="app.js?v=20261214-nopersonal"></script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="site.css?v=20261215-pdf">
+  <script defer src="vendor/hls.min.js"></script><script defer src="content.js?v=20261215-pdf"></script><script defer src="app.js?v=20261215-pdf"></script>
 </head>
 <body>
-  <a class="skip-link" href="#work">프로젝트로 바로 가기</a>
+  <a class="skip-link" href="#main">본문으로 바로 가기</a>
   <header class="site-header"><div class="header-inner">
-    <a class="brand" href="./" aria-label="이경준 포트폴리오 처음으로"><span class="brand-symbol" aria-hidden="true">k.</span><span>이경준</span></a>
-    <nav aria-label="주요 메뉴"><a href="./#skills">역량별</a><a href="./#work">팀 프로젝트</a><a href="./#about">소개</a></nav>
+    <a class="brand" href="./" aria-label="이경준 포트폴리오 처음으로">이경준<span>Game Client Developer</span></a>
+    <nav aria-label="주요 메뉴"><a href="./#skills">역량별</a><a href="./#work">프로젝트</a><a href="./#about">소개</a><a class="nav-resume" href="assets/kyungjoon-resume.pdf?v=2" target="_blank" rel="noopener">이력서</a></nav>
   </div></header>
-  <main id="top">
+  <main id="main">
     <div id="home-content">
-    <header class="portfolio-identity wrap">
-      <h1>이경준</h1>
-      <div class="identity-body">
-        <p class="portfolio-role">게임 클라이언트 개발</p>
-        <p class="portfolio-focus">Unreal Engine에서 게임 UI와 플레이어 조작을 개발합니다.</p>
-        <p class="portfolio-pitch">팀과 기획을 맞추고, 플레이로 확인하는 개발자입니다. 최종 팀 프로젝트 PATHFINDER에서 기획·PM을 맡다가 게임 UI를 이어받아 튜토리얼부터 엔딩까지 화면을 완성했고, HUD 갱신 비용과 처치 순간 멈춤을 측정해 줄였습니다.</p>
-        <ul class="identity-tags" aria-label="주요 기술">
-          <li>Unreal Engine 5 · C++</li><li>UMG · MVVM</li><li>멀티플레이 RPC·복제</li><li>에디터 플러그인</li>
-        </ul>
-        <div class="identity-actions">
-          <a class="identity-button primary" href="assets/kyungjoon-resume.pdf?v=2" target="_blank" rel="noopener">이력서 PDF</a>
-          <a class="identity-button" href="https://github.com/wns96096-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a class="identity-button" href="https://think95592.tistory.com/" target="_blank" rel="noopener noreferrer">개발 블로그</a>
-          <button class="identity-button copy-email" type="button" data-email="wns96096@gmail.com" aria-label="이메일 주소 복사">wns96096@gmail.com <span class="copy-label">복사</span></button>
-        </div>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <p class="eyebrow">About me</p>
+      <h1 id="hero-title">플레이어가 다음 행동을 바로 고르는 화면을<br>Unreal Engine으로 만듭니다</h1>
+      <p class="hero-copy">게임 클라이언트 개발자 이경준입니다. 최종 팀 프로젝트 PATHFINDER에서 기획·PM을 맡다가 게임 UI를 이어받아 튜토리얼부터 엔딩까지 화면을 완성했고, HUD 갱신 비용과 처치 순간 멈춤을 측정해 줄였습니다. 이전 프로젝트에서는 거점 시스템과 멀티플레이 외형 동기화를 맡았습니다.</p>
+      <ul class="pills" aria-label="주요 기술"><li>Unreal Engine 5</li><li>C++</li><li>UMG · MVVM</li><li>RPC · 복제</li><li>Steam OSS</li><li>에디터 플러그인</li></ul>
+      <div class="hero-actions">
+        <a class="btn btn-dark" href="assets/kyungjoon-resume.pdf?v=2" target="_blank" rel="noopener">이력서 PDF</a>
+        <a class="btn" href="https://github.com/wns96096-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn" href="https://think95592.tistory.com/" target="_blank" rel="noopener noreferrer">개발 블로그</a>
+        <button class="btn copy-email" type="button" data-email="wns96096@gmail.com" aria-label="이메일 주소 복사">wns96096@gmail.com <span class="copy-label">복사</span></button>
       </div>
-    </header>
+    </section>
 
-
-    <section id="skills" class="work-section skills-section wrap" aria-labelledby="skills-title">
-      <div class="section-heading"><h2 id="skills-title">역량별로 보기</h2><p>궁금한 역량을 고르면 근거가 있는 프로젝트 부분으로 바로 이동합니다.</p></div>
-      <div class="skill-cards">
-        <article class="skill-card" id="skill-ui">
+    <section id="skills" class="block wrap" aria-labelledby="skills-title">
+      <p class="eyebrow">Proficiency</p>
+      <h2 id="skills-title" class="block-title">보고 싶은 역량을 고르세요</h2>
+      <p class="block-lead">각 항목은 근거가 되는 프로젝트의 기능 설명과 코드로 바로 이동합니다.</p>
+      <div class="skill-grid">
+        <article class="skill" id="skill-ui">
           <h3>게임 UI</h3>
-          <p>플레이어가 다음 행동을 바로 고를 수 있도록 화면의 정보 순서를 정리합니다.</p>
-          <ul><li><a href="?project=pado#ui-evolution">11개 화면 UI 개편 전후 <span aria-hidden="true">→</span></a></li><li><a href="?project=pado#performance">아이템 이동과 화면 표시 분리(MVVM) <span aria-hidden="true">→</span></a></li><li><a href="?project=pado#finishing">공용 팔레트·공용 위젯 정리 <span aria-hidden="true">→</span></a></li><li><a href="?project=ft#project-section-2">가방과 창고를 잇는 거점 UI <span aria-hidden="true">→</span></a></li></ul>
+          <p>정보의 순서를 정리하고, 화면과 상태 관리를 나눠 개편에 강한 UI를 만듭니다.</p>
+          <ul>
+            <li><a href="?project=pado#ui-evolution">11개 화면 UI 개편 전후<small>PATHFINDER</small></a></li>
+            <li><a href="?project=pado#feature-inventory-mvvm">인벤토리 상태·요청을 뷰모델로 분리<small>PATHFINDER</small></a></li>
+            <li><a href="?project=ft#feature-terminal">터미널 하나로 모은 거점 UI<small>Mya cat</small></a></li>
+          </ul>
         </article>
-        <article class="skill-card" id="skill-perf">
-          <h3>성능·문제 해결</h3>
-          <p>원인을 구간별로 측정하고, 고친 뒤 같은 조건에서 다시 비교합니다.</p>
-          <ul><li><a href="?project=pado#performance">HUD 갱신 CPU 시간 71~76% 감소 <span aria-hidden="true">→</span></a></li><li><a href="?project=pado#performance">처치 순간 1.7~3.5초 멈춤 제거 <span aria-hidden="true">→</span></a></li><li><a href="?project=kc#project-section-2">재입장 시 같은 그림을 새 그림으로 인식하던 문제 <span aria-hidden="true">→</span></a></li><li><a href="?project=icons#project-section-1">아이콘 일괄 생성의 컴파일 대기를 한 번으로 <span aria-hidden="true">→</span></a></li></ul>
+        <article class="skill" id="skill-perf">
+          <h3>성능 · 문제 해결</h3>
+          <p>구간별로 측정해 원인을 찾고, 같은 조건에서 다시 비교합니다.</p>
+          <ul>
+            <li><a href="?project=pado#trouble-hud">HUD 갱신 CPU 시간 71~76% 감소<small>PATHFINDER</small></a></li>
+            <li><a href="?project=pado#trouble-hitch">처치 순간 1.7~3.5초 멈춤 제거<small>PATHFINDER</small></a></li>
+            <li><a href="?project=kc#trouble-rt-memory">캐릭터당 렌더 타깃 16 → 4 MiB<small>후라이팬</small></a></li>
+          </ul>
         </article>
-        <article class="skill-card" id="skill-pm">
-          <h3>기획·PM·협업</h3>
+        <article class="skill" id="skill-net">
+          <h3>멀티플레이 동기화</h3>
+          <p>복제할 것과 요청할 것을 나누고, 서버에서 입력을 검증합니다.</p>
+          <ul>
+            <li><a href="?project=kc#feature-chunk-sync">Descriptor 복제와 청크 RPC 외형 동기화<small>후라이팬</small></a></li>
+            <li><a href="?project=kc#feature-facing">회전 입력 서버 검증(60Hz 제한)<small>후라이팬</small></a></li>
+            <li><a href="?project=pado#feature-station-flow">목적지·준비 상태 동기화와 탈출 확정<small>PATHFINDER</small></a></li>
+          </ul>
+        </article>
+        <article class="skill" id="skill-pm">
+          <h3>기획 · PM · 협업</h3>
           <p>팀이 같은 기준으로 일하도록 규칙과 범위를 문서로 맞춥니다.</p>
-          <ul><li><a href="?project=pado#role-change">5인 팀 기획·PM에서 UI 담당으로 <span aria-hidden="true">→</span></a></li><li><a href="?project=pado#game-design">"돌아갈까, 더 들어갈까" 핵심 선택 설계 <span aria-hidden="true">→</span></a></li><li><a href="?project=kc#project-section-4">후보 비교와 투표로 기획안 결정 <span aria-hidden="true">→</span></a></li><li><a href="?project=pado#planning-retrospective">기획 범위 회고 <span aria-hidden="true">→</span></a></li></ul>
+          <ul>
+            <li><a href="?project=pado#planning">5인 팀 기획·PM과 핵심 선택 설계<small>PATHFINDER</small></a></li>
+            <li><a href="?project=kc#planning">후보 비교와 투표로 기획안 결정<small>후라이팬</small></a></li>
+            <li><a href="?project=pado#learnings">기획 범위와 일정 회고<small>PATHFINDER</small></a></li>
+          </ul>
         </article>
-        <article class="skill-card" id="skill-build">
-          <h3>빌드·마감</h3>
-          <p>첫 실행부터 엔딩까지 끊김 없이 플레이되는 빌드로 마무리합니다.</p>
-          <ul><li><a href="?project=pado#finishing">튜토리얼·메인 메뉴·엔딩 마감 <span aria-hidden="true">→</span></a></li><li><a href="?project=pado#finishing">패키징 빌드의 맵 누락 문제 수정 <span aria-hidden="true">→</span></a></li><li><a href="?project=pado#server-sync">서버가 탈출을 확정한 뒤 귀환 <span aria-hidden="true">→</span></a></li><li><a href="?project=pado">팀 커밋 1,744개 중 841개 <span aria-hidden="true">→</span></a></li></ul>
-        </article>
-        <article class="skill-card" id="skill-tools">
-          <h3>도구·AI 활용</h3>
-          <p>반복 작업은 도구로 줄이고, AI에는 완료 기준을 주고 결과를 직접 확인합니다.</p>
-          <ul><li><a href="?project=icons">아이템 아이콘 생성기 플러그인(GitHub 공개) <span aria-hidden="true">→</span></a></li><li><a href="?project=icons#project-section-1">일괄 처리·구도 계산 코드 <span aria-hidden="true">→</span></a></li><li><a href="#about">AI 활용 방식 <span aria-hidden="true">→</span></a></li><li><a href="#trailer">시연 트레일러 기획 <span aria-hidden="true">→</span></a></li></ul>
+        <article class="skill" id="skill-tool">
+          <h3>툴 · 데이터 · 마감</h3>
+          <p>반복 작업은 도구와 데이터로 줄이고, 빌드에서 끝까지 확인합니다.</p>
+          <ul>
+            <li><a href="?project=icons">아이템 아이콘 일괄 생성 플러그인<small>Unreal Editor</small></a></li>
+            <li><a href="?project=ft#feature-quest-chain">DataTable 기반 의뢰 해금과 저장<small>Mya cat</small></a></li>
+            <li><a href="?project=pado#feature-finishing">튜토리얼·엔딩·패키징 빌드 마감<small>PATHFINDER</small></a></li>
+          </ul>
         </article>
       </div>
     </section>
 
-    <section id="work" class="work-section team-work wrap" aria-labelledby="work-heading">
-      <div class="section-heading"><h2 id="work-heading">팀 프로젝트</h2></div>
-      <figure class="trailer-feature" id="trailer" aria-labelledby="trailer-title">
-        <video controls playsinline preload="metadata" poster="assets/pathfinder-trailer.webp" aria-label="PATHFINDER: Dead Sector 시연 트레일러">
-          <source src="assets/pathfinder-trailer.mp4" type="video/mp4">
-        </video>
-        <figcaption>
-          <p class="trailer-kind">최종 팀 프로젝트 · 시연 트레일러 · 1:10</p>
-          <h3 id="trailer-title" lang="en">PATHFINDER: Dead Sector</h3>
-          <p>게임을 처음 보는 사람도 70초 안에 세계와 플레이를 알 수 있도록 트레일러를 기획했습니다. 직접 플레이하며 촬영한 장면에 레벨 전경을 더하고, 스나이퍼 조준에서 컷신으로 넘어가는 연출과 장면 순서를 정했습니다.</p>
-          <p class="trailer-tools">제작 도구: 전경 렌더링(Movie Render Queue)과 편집은 Claude, 음악은 Suno를 활용</p>
-          <div class="trailer-links"><a class="trailer-link" href="?project=pado">기획과 UI 개발 과정 보기 <span aria-hidden="true">→</span></a><a class="trailer-link" href="https://youtu.be/KSTFS63dP8k" target="_blank" rel="noopener noreferrer">YouTube에서 보기 <span aria-hidden="true">↗</span></a></div>
-        </figcaption>
+    <section id="trailer" class="block wrap" aria-labelledby="trailer-title">
+      <p class="eyebrow">Featured</p>
+      <h2 id="trailer-title" class="block-title">PATHFINDER: Dead Sector 시연 트레일러</h2>
+      <figure class="trailer">
+        <video controls playsinline muted preload="metadata" poster="assets/pathfinder-trailer.webp" src="assets/pathfinder-trailer.mp4" aria-label="PATHFINDER 시연 트레일러">이 브라우저는 영상 재생을 지원하지 않습니다.</video>
+        <figcaption>직접 플레이하며 촬영한 장면과 레벨 전경으로 구성한 70초 트레일러입니다. 연출과 장면 순서를 정하고, 전경 렌더링과 편집은 Claude, 음악은 Suno를 활용했습니다. <a href="https://youtu.be/KSTFS63dP8k" target="_blank" rel="noopener noreferrer">YouTube에서 보기 ↗</a></figcaption>
       </figure>
-      <div class="team-showcase">
-        <a class="featured-project" id="work-pado" href="?project=pado" aria-labelledby="featured-title featured-action">
-          <div class="featured-copy">
-            <p class="featured-kind">최종 팀 프로젝트 · TPS 멀티플레이 익스트랙션 · 2026.12 완성</p>
-            <h3 id="featured-title" lang="en">PATHFINDER</h3>
-            <p class="featured-summary">물자를 챙겨 돌아갈지, 더 깊이 들어갈지 플레이어가 결정합니다. 개발 중반까지 전체 기획을 맡았고, 이후 출격 준비부터 전투 중 탄약 표시까지 게임 UI 전반을 개발했습니다.</p>
-            <span class="featured-action" id="featured-action">기획과 UI 개발 과정 보기</span>
-            <dl class="featured-stats">
-              <div><dt>11개 화면</dt><dd>UI 개편 전후 비교</dd></div>
-              <div><dt>71~76%↓</dt><dd>HUD 갱신 CPU 시간(중앙값)</dd></div>
-              <div><dt>841커밋</dt><dd>팀 1,744개 중 최다</dd></div>
-            </dl>
-          </div>
-          <img class="featured-screen" src="assets/pado-ui-feature.webp" alt="정거장의 원형 게이트 앞 캐릭터와 의뢰·파티·출격 UI" width="1600" height="900" fetchpriority="high">
-        </a>
-        <div id="project-grid" class="lead-projects"></div>
-      </div>
-      <a class="tool-strip" href="?project=icons">
-        <img src="assets/icon-fan-framing.webp" alt="" width="1280" height="720" loading="lazy">
-        <div>
-          <p class="project-kind">직접 만든 개발 도구 · Unreal Editor 플러그인 · GitHub 공개</p>
-          <h3>아이템 아이콘 생성기</h3>
-          <p>3D 모델을 같은 조명과 구도로 일괄 촬영해 아이콘으로 저장합니다. 일괄 처리와 구도 계산 코드를 함께 볼 수 있습니다.</p>
-        </div>
-        <span class="tool-strip-action">코드와 시연 보기 <span aria-hidden="true">→</span></span>
-      </a>
-      <noscript><p>PATHFINDER · Mya cat · 후라이팬 갈기고 튀어. 상세 자료를 보려면 JavaScript를 활성화해 주세요.</p></noscript>
     </section>
 
-    <section id="about" class="work-section about-me wrap" aria-labelledby="about-title">
-      <div class="section-heading"><h2 id="about-title">소개</h2></div>
-      <div class="about-me-grid">
+    <section id="work" class="block wrap" aria-labelledby="work-title">
+      <p class="eyebrow">Projects</p>
+      <h2 id="work-title" class="block-title">팀 프로젝트</h2>
+      <div id="project-list" class="project-list"></div>
+      <a class="tool-row" href="?project=icons">
+        <img src="assets/icon-batch-list.webp" alt="" width="640" height="360" loading="lazy">
+        <span><small>Unreal Editor 플러그인 · 공개</small><strong>아이템 아이콘 생성기</strong><em>여러 아이템을 같은 설정으로 촬영하고, 구도가 어색한 것만 보정해 아이콘을 일괄 저장합니다.</em></span>
+        <b aria-hidden="true">→</b>
+      </a>
+    </section>
+
+    <section id="about" class="block wrap" aria-labelledby="about-title">
+      <p class="eyebrow">Profile</p>
+      <h2 id="about-title" class="block-title">소개</h2>
+      <div class="about-grid">
         <div>
-          <h3>다루는 기술</h3>
-          <dl class="skill-list">
+          <h3 class="about-h">다루는 기술</h3>
+          <dl class="about-list">
             <div><dt>Unreal Engine 5 · C++</dt><dd>게임 UI(UMG·위젯 블루프린트), MVVM으로 화면과 데이터 분리, 플레이어 조작</dd></div>
-            <div><dt>멀티플레이</dt><dd>서버 판정, RPC와 상태 복제, 플레이어 외형 동기화</dd></div>
+            <div><dt>멀티플레이</dt><dd>서버 판정, RPC와 상태 복제, Steam OSS 세션, 플레이어 외형 동기화</dd></div>
             <div><dt>에디터 도구</dt><dd>Slate 패널을 가진 에디터 플러그인 제작과 자동화 테스트</dd></div>
             <div><dt>성능 확인</dt><dd>게임 스레드 CPU 시간을 상황별로 측정해 변경 전후 비교</dd></div>
             <div><dt>AI 활용</dt><dd>필요한 동작과 완료 기준을 정해 AI에 구현을 맡기고, Unreal에서 실제 동작과 성능을 확인합니다.</dd></div>
           </dl>
-          <h3 class="about-sub">교육</h3>
-          <dl class="skill-list">
-            <div><dt>Unreal 기반 3D 게임 개발자 양성과정 · 팀스파르타</dt><dd>2026.04–2026.12 · C++와 Unreal Engine, 팀 프로젝트 3회</dd></div>
-            <div><dt>모바일게임 완성을 위한 팀프로젝트 과정 · SGA일산</dt><dd>2025.04–2026.01 · 기획·아트·프로그래밍 기초와 개인 프로젝트</dd></div>
-          </dl>
         </div>
         <div>
-          <h3>코드와 개발 기록</h3>
+          <h3 class="about-h">교육</h3>
+          <dl class="about-list">
+            <div><dt>2026.04–2026.12</dt><dd>Unreal 기반 3D 게임 개발자 양성과정 · 팀스파르타<small>C++와 Unreal Engine, 팀 프로젝트 3회</small></dd></div>
+            <div><dt>2025.04–2026.01</dt><dd>모바일게임 완성을 위한 팀프로젝트 과정 · SGA일산<small>기획·아트·프로그래밍 기초와 개인 프로젝트</small></dd></div>
+          </dl>
+          <h3 class="about-h">코드와 기록</h3>
           <ul class="about-links">
-            <li><a href="https://github.com/wns96096-ui/UE-Item-Icon-Generator" target="_blank" rel="noopener noreferrer">아이템 아이콘 생성기 플러그인 <span aria-hidden="true">↗</span></a><small>UE 에디터 플러그인 · Slate · 일괄 생성 · 자동화 테스트</small></li>
-            <li><a href="https://github.com/wns96096-ui/AS-6-MyBaseball" target="_blank" rel="noopener noreferrer">MYBaseball <span aria-hidden="true">↗</span></a><small>UE 5.7 C++ 2인 멀티플레이 · 서버 권위 판정 · GameState·PlayerState 복제</small></li>
-            <li><a href="https://think95592.tistory.com/" target="_blank" rel="noopener noreferrer">개발 블로그 <span aria-hidden="true">↗</span></a><small>프로젝트별 구현 과정과 문제 해결 기록</small></li>
-            <li><a href="https://github.com/wns96096-ui" target="_blank" rel="noopener noreferrer">GitHub 전체 <span aria-hidden="true">↗</span></a></li>
-            <li><a href="assets/kyungjoon-resume.pdf?v=2" target="_blank" rel="noopener">이력서 PDF <span aria-hidden="true">↗</span></a><small>학력, 교육 이력, 자기소개서</small></li>
+            <li><a href="https://github.com/wns96096-ui/UE-Item-Icon-Generator" target="_blank" rel="noopener noreferrer">아이템 아이콘 생성기 플러그인 ↗</a><small>UE 에디터 플러그인 · Slate · 일괄 생성 · 자동화 테스트</small></li>
+            <li><a href="https://github.com/wns96096-ui/AS-6-MyBaseball" target="_blank" rel="noopener noreferrer">MYBaseball ↗</a><small>UE 5.7 C++ 2인 멀티플레이 · 서버 권위 판정 · GameState·PlayerState 복제</small></li>
+            <li><a href="https://think95592.tistory.com/" target="_blank" rel="noopener noreferrer">개발 블로그 ↗</a><small>프로젝트별 구현 과정과 문제 해결 기록</small></li>
           </ul>
-          <p class="about-contact">연락처 <span>wns96096@gmail.com</span></p>
+          <p class="about-contact">연락처 <button class="text-btn copy-email" type="button" data-email="wns96096@gmail.com" aria-label="이메일 주소 복사">wns96096@gmail.com <span class="copy-label">복사</span></button></p>
         </div>
       </div>
     </section>
-
     </div>
-    <article id="project-page" class="project-page wrap" aria-labelledby="project-title" hidden></article>
+    <article id="project-page" class="project-page" hidden></article>
   </main>
-  <footer class="wrap site-footer">
-    <a class="brand" href="./"><span class="brand-symbol" aria-hidden="true">k.</span>이경준</a>
-    <div class="footer-contact">
-      <a href="https://github.com/wns96096-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <span class="contact-email">wns96096@gmail.com</span>
-    </div>
-    <a href="#top">맨 위로</a>
-  </footer>
+  <footer class="site-footer"><div class="wrap"><span>이경준 · Game Client Developer</span><a href="#main">맨 위로 ↑</a></div></footer>
 </body>
 </html>

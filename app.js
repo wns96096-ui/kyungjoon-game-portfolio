@@ -1,9 +1,15 @@
 (() => {
   'use strict';
-  const data=window.PORTFOLIO;
-  if(!data) return;
-  const $=s=>document.querySelector(s);
-  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const data = window.PORTFOLIO;
+  if (!data) return;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const projectUrl = id => `?project=${encodeURIComponent(id)}`;
+  const projectName = p => p.gameTitle ?? p.name;
+  const find = id => data.projects.find(p => p.id === id);
+  const mainProjects = ['pado', 'ft', 'kc'].map(find).filter(Boolean);
+
+  /* ---------- 이메일 복사 ---------- */
   document.addEventListener('click', async event => {
     const button = event.target.closest('.copy-email');
     if (!button) return;
@@ -20,318 +26,375 @@
     clearTimeout(button.copyTimer);
     button.copyTimer = setTimeout(() => { label.textContent = '복사'; button.classList.remove('copied'); }, 1800);
   });
-  const projectPage = $('#project-page');
-  const projectUrl = id => `?project=${encodeURIComponent(id)}`;
-  const projectName = project => project.gameTitle ?? project.name;
 
-  const projectCards = projects => projects.map(project => `
-    <a class="lead-project" id="work-${esc(project.id)}" href="${projectUrl(project.id)}">
-      <img src="${esc(project.gamePoster ?? project.poster)}" width="1280" height="720" alt=""${project.personal ? ' loading="lazy"' : ''}>
-      <div class="lead-project-copy">
-        <p class="project-kind">${esc(project.kind)}${project.tag === '개발 중' ? ' · 개발 중' : ''}</p>
-        <h3>${esc(projectName(project))}</h3>
-        ${project.personal
-          ? `<p class="lead-summary">${esc(project.summary)}</p>`
-          : `<p class="lead-role"><span>내 역할</span>${esc(project.homeRole)}</p>`}
-        ${project.cardStory ? `<p class="lead-story">${esc(project.cardStory)}</p>` : ''}
+  /* ---------- 홈: 프로젝트 목록 ---------- */
+  const list = $('#project-list');
+  if (list) list.innerHTML = mainProjects.map(p => `
+    <a class="project-row" href="${projectUrl(p.id)}">
+      <div class="project-row-copy">
+        <span class="project-row-num">${esc(p.number)}</span>
+        <p class="project-row-kind">${esc(p.kind)}</p>
+        <h3>${esc(projectName(p))}</h3>
+        <p class="project-row-meta">${esc(p.period)} · ${esc(p.team)}</p>
+        <ul>${p.roles.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+        <span class="project-row-more">자세히 보기 →</span>
       </div>
+      <img src="${esc(p.gamePoster ?? p.cover)}" alt="" width="1280" height="720" loading="lazy">
     </a>`).join('');
-  $('#project-grid').innerHTML = projectCards(data.projects.filter(project => project.overview && !project.personal && project.id !== 'pado'));
-  projectPage.addEventListener('click', event => {
-    const beforeOption = event.target.closest('[data-before-option]');
-    if (beforeOption) selectBeforeOption(beforeOption);
-    const tab = event.target.closest('[data-media]');
-    if (tab) renderMedia(Number(tab.dataset.media), true);
-    const still = event.target.closest('[data-image]');
-    if (still) openImage(still);
-  });
 
-  function selectBeforeOption(selectedOption) {
-    const options = selectedOption.parentElement.querySelectorAll('[data-before-option]');
-    for (const option of options) {
-      const selected = option === selectedOption;
-      option.setAttribute('aria-pressed', String(selected));
-      document.getElementById(option.getAttribute('aria-controls')).hidden = !selected;
-    }
-  }
-
-  let currentProject=null;
-  let activeStream=null;
-  function releaseStream(){if(activeStream){activeStream.destroy();activeStream=null;}}
-  function renderMedia(index,shouldPlay=false){
-    const m=currentProject.media[index],stage=$('#detail-stage');
-    projectPage.querySelectorAll('video').forEach(video => video.pause());
-    releaseStream();
-    stage.classList.toggle('detail-stage-image', Boolean(m.image));
-    if (m.image) {
-      stage.innerHTML = `<button class="detail-image" type="button" data-image="${esc(m.image)}" data-caption="${esc(m.label)}" data-full-image aria-label="${esc(m.label)} 크게 보기"><img src="${esc(m.image)}" alt="${esc(m.label)}"></button>`;
-    } else {
-      stage.innerHTML=`<video controls playsinline muted preload="metadata" ${m.poster?`poster="${esc(m.poster)}"`:''} aria-label="${esc(projectName(currentProject))} ${esc(m.label)} 시연">이 브라우저는 영상 재생을 지원하지 않습니다.</video>`;
-      const video=stage.querySelector('video');
-      if(m.src.endsWith('.m3u8')&&!video.canPlayType('application/vnd.apple.mpegurl')&&window.Hls?.isSupported()){
-        activeStream=new window.Hls({maxBufferLength:20,backBufferLength:20});
-        activeStream.loadSource(m.src);activeStream.attachMedia(video);
-        if(shouldPlay)activeStream.on(window.Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));
-        activeStream.on(window.Hls.Events.ERROR,(_event,issue)=>{if(issue.fatal){$('#detail-caption').textContent='영상 연결을 확인해 주세요. 다른 시연 탭을 선택한 뒤 다시 재생할 수 있습니다.';}});
-      }else{video.src=m.src;if(shouldPlay)video.play().catch(()=>{});}
-    }
-    $('#media-scope').textContent=m.scope||'';
-    $('#media-scope').hidden=!m.scope;
-    $('#detail-caption').textContent=m.caption;
-    const links = $('#detail-media-links');
-    links.innerHTML = (m.links ?? []).map(link =>
-      `<a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`
-    ).join('');
-    links.hidden = !m.links?.length;
-    const rejected = $('#media-rejected');
-    rejected.innerHTML = m.rejected?.length ? renderRejectedClips(m.rejected) : '';
-    projectPage.querySelectorAll('.detail-tabs button').forEach(button => {
-      const selected = Number(button.dataset.media) === index;
-      button.classList.toggle('active', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
-  }
-  function renderProjectSection(section, index) {
-    const id = esc(section.id ?? `project-section-${index + 1}`);
-    const paragraphs = typeof section.body === 'string' ? [section.body] : (section.body ?? []);
-    return `<section class="project-section" aria-labelledby="${id}">
-      <h2 id="${id}">${esc(section.title)}</h2>
-      ${paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}
-      ${(section.items ?? []).map(item => `<div class="project-section-item"><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p></div>`).join('')}
-      ${section.troubleshooting ? renderTroubleshooting(section.troubleshooting) : ''}
-      ${section.images?.length ? `<div class="still-grid ${section.layout === 'planning' ? 'planning-grid' : ''}">${section.images.map(renderStill).join('')}</div>` : ''}
-      ${section.related?.length ? renderRelated(section.related) : ''}
-      ${section.code ? renderCode(section.code) : ''}
-      ${section.links?.length ? `<div class="project-section-links">${section.links.map(link =>
-        `<a class="text-link" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)} <span aria-hidden="true">↗</span></a>`
-      ).join('')}</div>` : ''}
-    </section>`;
-  }
+  /* ---------- 공용 렌더러 ---------- */
+  const renderStill = item => `<button class="still" type="button" data-image="${esc(item.src)}" data-caption="${esc(item.label)}" aria-label="${esc(item.label)} 크게 보기"><img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy"><span>${esc(item.label)}</span></button>`;
 
   function renderCode(code) {
-    return `<figure class="code-snippet">
-      ${code.note ? `<p>${esc(code.note)}</p>` : ''}
-      <figcaption><a href="${esc(code.url)}" target="_blank" rel="noopener noreferrer">${esc(code.file)} <span aria-hidden="true">↗</span></a></figcaption>
-      <pre><code>${esc(code.source)}</code></pre>
+    const file = code.url
+      ? `<a href="${esc(code.url)}" target="_blank" rel="noopener noreferrer">${esc(code.file)} ↗</a>`
+      : esc(code.file);
+    const isDiff = /^[+-] /m.test(code.source);
+    const body = isDiff
+      ? code.source.split('\n').map(line => `<span class="${line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : ''}">${esc(line)}</span>`).join('\n')
+      : esc(code.source);
+    return `<figure class="code">
+      <figcaption>${file}</figcaption>
+      <pre><code>${body}</code></pre>
     </figure>`;
-  }
-
-  function renderComparisonFrame(stage, side, id, hidden, format) {
-    const label = side === 'before' ? '개편 전' : '개편 후';
-    const previewHeight = {'4:3': 720, '2:1': 480, '68:55': 776}[format] ?? 540;
-    return `<figure class="comparison-frame" id="${esc(id)}" data-comparison-side="${side}"${hidden ? ' hidden' : ''}>
-      <div class="comparison-meta"><span class="comparison-label">${label}</span> <span class="comparison-date">${esc(stage.date)}</span></div>
-      <button class="evolution-image" type="button" data-image="${esc(stage.image)}" data-full-alt="${esc(stage.alt)}" data-caption="${label} · ${esc(stage.title)} · ${esc(stage.alt)}" data-full-image aria-label="${label} · ${esc(stage.title)} 크게 보기">
-        <img src="${esc(stage.thumbnail ?? stage.image)}" alt="${esc(stage.previewAlt ?? stage.alt)}" loading="lazy" width="960" height="${previewHeight}">
-        <span aria-hidden="true">＋</span>
-      </button>
-      <figcaption><h4>${esc(stage.title)}</h4><p>${esc(stage.body)}</p></figcaption>
-    </figure>`;
-  }
-
-  function renderComparison(item) {
-    const beforeId = index => `compare-${item.id}-before-${index}`;
-    const options = item.before.length > 1 ? `<div class="comparison-options" role="group" aria-label="개편 전 화면 선택">
-      <span>비교할 이전 화면</span>
-      ${item.before.map((stage, index) => `<button type="button" data-before-option aria-controls="${esc(beforeId(index))}" aria-pressed="${index === 0}">${esc(stage.option ?? stage.title)}</button>`).join('')}
-    </div>` : '';
-    return `<p>${esc(item.body)}</p>
-      ${options}
-      <div class="evolution-gallery"${item.format ? ` data-frame-format="${esc(item.format)}"` : ''}>
-        ${item.before.map((stage, index) => renderComparisonFrame(stage, 'before', beforeId(index), index !== 0, item.format)).join('')}
-        ${renderComparisonFrame(item.after, 'after', `compare-${item.id}-after`, false, item.format)}
-      </div>${item.inPlay ? `<div class="in-play-example">${renderStoryFrame(item.inPlay)}</div>` : ''}`;
-  }
-
-  function renderUiEvolution(story) {
-    return `<section class="ui-evolution" id="ui-evolution" aria-labelledby="ui-evolution-title">
-      <h2 id="ui-evolution-title">${esc(story.title)}</h2>
-      <p>${esc(story.body)}</p>
-      ${story.cases.map((item, index) => `<details class="evolution-case" id="case-${esc(item.id)}"${index === 0 ? ' open' : ''}>
-        <summary><h3><span class="screen-name">${esc(item.label)}</span> <span class="screen-change">${esc(item.title)}</span></h3></summary>
-        <div class="case-body">${renderComparison(item)}</div>
-      </details>`).join('')}
-    </section>`;
   }
 
   function renderStoryFrame(frame) {
-    return `<figure>
-        <button type="button" class="evolution-image story-image" data-image="${esc(frame.src)}" data-full-image data-full-alt="${esc(frame.alt)}" data-caption="${esc(frame.title)} · ${esc(frame.caption)}" aria-label="${esc(frame.title)} 크게 보기">
+    return `<figure class="frame">
+        <button type="button" class="zoom" data-image="${esc(frame.src)}" data-full-image data-caption="${esc(frame.title)} · ${esc(frame.caption)}" aria-label="${esc(frame.title)} 크게 보기">
           <img src="${esc(frame.thumbnail ?? frame.src)}" alt="${esc(frame.alt)}" loading="lazy" width="960" height="540">
-          <span aria-hidden="true">＋</span>
         </button>
-        <figcaption>${frame.scope ? `<small>${esc(frame.scope)}</small>` : ''}<h3>${esc(frame.title)}</h3><p>${esc(frame.caption)}</p></figcaption>
+        <figcaption>${frame.scope ? `<small>${esc(frame.scope)}</small>` : ''}<strong>${esc(frame.title)}</strong><span>${esc(frame.caption)}</span></figcaption>
       </figure>`;
   }
 
-  function renderVisualStory(story) {
-    return `<section class="visual-story" aria-labelledby="visual-story-title">
-      <h2 id="visual-story-title">${esc(story.title)}</h2>
-      <div class="visual-story-grid">${story.frames.map(renderStoryFrame).join('')}</div>
-    </section>`;
+  /* 영상 탭 */
+  let currentProject = null, activeStream = null;
+  function releaseStream() { if (activeStream) { activeStream.destroy(); activeStream = null; } }
+  function renderMedia(index, shouldPlay = false) {
+    const m = currentProject.media[index], stage = $('#detail-stage');
+    projectPage.querySelectorAll('video').forEach(v => v.pause());
+    releaseStream();
+    if (m.image) {
+      stage.innerHTML = `<button class="zoom" type="button" data-image="${esc(m.image)}" data-caption="${esc(m.label)}" data-full-image aria-label="${esc(m.label)} 크게 보기"><img src="${esc(m.image)}" alt="${esc(m.label)}"></button>`;
+    } else {
+      stage.innerHTML = `<video controls playsinline muted preload="metadata" ${m.poster ? `poster="${esc(m.poster)}"` : ''} aria-label="${esc(projectName(currentProject))} ${esc(m.label)}">이 브라우저는 영상 재생을 지원하지 않습니다.</video>`;
+      const video = stage.querySelector('video');
+      if (m.src.endsWith('.m3u8') && !video.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) {
+        activeStream = new window.Hls({maxBufferLength: 20, backBufferLength: 20});
+        activeStream.loadSource(m.src); activeStream.attachMedia(video);
+        if (shouldPlay) activeStream.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+      } else { video.src = m.src; if (shouldPlay) video.play().catch(() => {}); }
+    }
+    $('#detail-caption').innerHTML = `${m.scope ? `<b>${esc(m.scope)}</b>` : ''}${esc(m.caption)}${(m.links ?? []).map(l => ` <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join('')}`;
+    const rejected = $('#media-rejected');
+    if (rejected) rejected.innerHTML = m.rejected?.length ? renderRejectedClips(m.rejected) : '';
+    projectPage.querySelectorAll('[data-media]').forEach(b => {
+      const on = Number(b.dataset.media) === index;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
   }
-
-  function renderVideoSection(p, title) {
-    return `<section class="project-media" id="playthrough" aria-labelledby="project-section-0">
-      <h2 id="project-section-0">${esc(title)}</h2>
-      ${p.media.length > 1 ? `<div class="detail-tabs" role="group" aria-label="${esc(projectName(p))} 자료 선택">${p.media.map((m,i)=>(m.src||m.image)?`<button data-media="${i}" aria-pressed="false">${esc(m.label)}</button>`:'').join('')}</div>` : ''}
-      <div class="detail-stage" id="detail-stage"></div><span class="media-scope" id="media-scope" hidden></span><p class="detail-caption" id="detail-caption"></p>
-      <div class="detail-media-links" id="detail-media-links" role="group" aria-label="이 시연의 개발 기록" hidden></div>
-      <div id="media-rejected"></div>
-    </section>`;
+  function renderMediaBlock(p) {
+    const tabs = p.media.length > 1 ? `<div class="tabs" role="group" aria-label="영상 선택">${p.media.map((m, i) => (m.src || m.image) ? `<button type="button" data-media="${i}" aria-pressed="false">${esc(m.label)}</button>` : '').join('')}</div>` : '';
+    return `${tabs}<div class="stage" id="detail-stage"></div><p class="caption" id="detail-caption"></p><div id="media-rejected"></div>`;
   }
-
-  function renderProject(p) {
-    currentProject = p;
-    const mediaTitle = p.mediaTitle ?? p.media[0].label;
-    const imagesOnly = p.media.every(media => media.image);
-    const leadMedia = imagesOnly ? renderVisualStory({
-      title: mediaTitle,
-      frames: p.media.map(media => ({src:media.image,title:media.label,scope:media.scope,alt:media.alt ?? media.label,caption:media.caption}))
-    }) : renderVideoSection(p, mediaTitle);
-    const facts = p.facts?.length ? `<dl class="project-specs" aria-label="개발 정보">${p.facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : '';
-    const introduction = p.personal
-      ? `<p class="personal-overview">${esc(p.overview)}</p>`
-      : p.overview
-      ? `<div class="project-facts"><div><p><strong>게임 소개</strong>${esc(p.overview)}</p></div><div><p><strong>역할</strong>${esc(p.homeRole)}</p></div></div>`
-      : `<p class="dialog-headline">${esc(p.headline)}</p><p class="dialog-role">${esc(p.role)}</p>`;
-    const backHref = p.parent ? projectUrl(p.parent) : p.personal ? './#personal-projects' : './#work';
-    const backLabel = p.parent ? `${projectName(data.projects.find(project => project.id === p.parent))}로 돌아가기` : p.personal ? '개인 프로젝트 목록' : '팀 프로젝트 목록';
-    projectPage.innerHTML=`
-      <a class="project-back" href="${backHref}">${esc(backLabel)}</a>
-      <p class="dialog-kicker">${esc(p.kind)}${p.tag ? ` · ${esc(p.tag)}` : ''}</p>
-      <h1 id="project-title">${esc(projectName(p))}</h1>
-      ${p.highlights?.length ? `<nav class="project-highlights" aria-label="핵심 성과 바로가기">${p.highlights.map(h => `<a href="${esc(h.href)}"><strong>${esc(h.value)}</strong><span>${esc(h.label)}</span></a>`).join('')}</nav>` : ''}
-      ${p.gameShots ? renderGameShots(p.gameShots) : ''}
-      ${leadMedia}
-      ${introduction}
-      ${facts}
-      ${(p.openingSections ?? []).map(renderProjectSection).join('')}
-      ${p.visualStory ? renderVisualStory(p.visualStory) : ''}
-      ${p.uiEvolution ? renderUiEvolution(p.uiEvolution) : ''}
-      ${(p.sections ?? []).map(renderProjectSection).join('')}
-      ${renderNextProject(p)}`;
-    if (!imagesOnly) renderMedia(p.media.findIndex(media => media.src));
-  }
-
-  function renderGameShots(shots) {
-    return `<section class="game-shots" aria-labelledby="game-shots-title">
-      <h2 id="game-shots-title">${esc(shots.title)}</h2>
-      <div class="game-shots-grid" data-count="${shots.frames.length}">${shots.frames.map(renderStoryFrame).join('')}</div>
-    </section>`;
-  }
-
-  const projectOrder = ['pado', 'ft', 'kc'];
-  function renderNextProject(p) {
-    const index = projectOrder.indexOf(p.id);
-    if (index < 0) return '';
-    const next = data.projects.find(project => project.id === projectOrder[(index + 1) % projectOrder.length]);
-    return `<nav class="next-project" aria-label="다음 프로젝트">
-      <a href="${projectUrl(next.id)}"><small>다음 프로젝트${next.personal ? ' · 개인' : ''}</small><strong>${esc(projectName(next))}</strong><span aria-hidden="true">→</span></a>
-      <a class="next-home" href="./#work">전체 목록</a>
-    </nav>`;
-  }
-
-  function renderRelated(ids) {
-    const entries = ids.map(id => data.projects.find(project => project.id === id));
-    return `<div class="related-projects"><div>${entries.map(project => `
-      <a href="${projectUrl(project.id)}"><img src="${esc(project.poster)}" alt="" loading="lazy" width="320" height="180"><span><strong>${esc(project.name)}</strong><small>${esc(project.summary)}</small></span></a>
-    `).join('')}</div></div>`;
-  }
-
   function renderRejectedClips(clips) {
-    return `<details class="rejected-clips">
+    return `<details class="more">
       <summary>게임 적용을 보류한 투척 시안 ${clips.length}개 보기</summary>
-      <p>두 투척 동작을 언리얼 에디터에서 비교한 뒤 게임 적용을 보류했습니다.</p>
-      <div class="rejected-clips-grid">${clips.map(clip => `
-        <figure>
-          <video controls playsinline muted preload="none" src="${esc(clip.src)}" poster="${esc(clip.poster)}" aria-label="${esc(clip.label)}">브라우저가 영상을 지원하지 않습니다.</video>
-          <figcaption>${esc(clip.label)}</figcaption>
-        </figure>`).join('')}
-      </div>
+      <div class="grid-2">${clips.map(c => `<figure class="frame"><video controls playsinline muted preload="none" src="${esc(c.src)}" poster="${esc(c.poster)}" aria-label="${esc(c.label)}"></video><figcaption><span>${esc(c.label)}</span></figcaption></figure>`).join('')}</div>
     </details>`;
   }
-  function renderStill(item) {
-    return `<button class="still" data-image="${esc(item.src)}" data-caption="${esc(item.label)}" aria-label="${esc(item.label)} 크게 보기"><img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy"><span>${esc(item.label)}</span></button>`;
-  }
 
-  function renderTroubleshooting(t){
-    const [investigation, change, verification] = t.steps;
-    return `<div class="troubleshooting-section">
-      <h3>${esc(t.title)}</h3>
-      <p class="trouble-intro">${esc(t.intro)}</p>
-      <p class="trouble-intro">${esc(change.body)}</p>
-      <div class="trouble-metric"><strong>${esc(t.metric)}</strong><span>${esc(t.metricLabel)}</span></div>
-      <details class="trouble-details">
-        <summary>측정 조건과 검증 화면 보기</summary>
-        <p>${esc(t.conditions)}</p>
-        <p>${esc(investigation.body)}</p>
-        <div class="trouble-chart">${renderStill(t.chart)}</div>
-        <div class="trouble-table-scroll"><table>
-          <caption>프레임당 대상 CPU 시간 · µs · 변경 전 → 후</caption>
-          <thead><tr><th scope="col">상황</th><th scope="col">중앙값</th><th scope="col">P95</th></tr></thead>
-          <tbody>${t.rows.map(row => `<tr>${row.map((v,i) => i===0 ? `<th scope="row">${esc(v)}</th>` : `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
-        </table></div>
-        <p>${esc(t.scope)}</p>
-        <p>${esc(verification.body)}</p>
-        <p><strong>남은 확인 항목</strong><br>${esc(t.remaining)}</p>
-        <div class="still-grid trouble-checks">${t.images.map(renderStill).join('')}</div>
-      </details>
-    </div>`;
+  /* UI 개편 비교 */
+  function renderComparisonFrame(stage, side, id, hidden) {
+    const label = side === 'before' ? '개편 전' : '개편 후';
+    return `<figure class="cmp-frame" id="${esc(id)}" data-comparison-side="${side}"${hidden ? ' hidden' : ''}>
+      <p class="cmp-meta"><b>${label}</b> ${esc(stage.date)}</p>
+      <button class="zoom" type="button" data-image="${esc(stage.image)}" data-caption="${label} · ${esc(stage.title)} · ${esc(stage.alt)}" data-full-image aria-label="${label} · ${esc(stage.title)} 크게 보기">
+        <img src="${esc(stage.thumbnail ?? stage.image)}" alt="${esc(stage.previewAlt ?? stage.alt)}" loading="lazy" width="960" height="540">
+      </button>
+      <figcaption><strong>${esc(stage.title)}</strong><span>${esc(stage.body)}</span></figcaption>
+    </figure>`;
   }
-  const viewer = document.createElement('dialog');
-  viewer.className = 'image-dialog';
-  viewer.setAttribute('aria-label', '이미지 크게 보기');
-  viewer.innerHTML = `<button class="viewer-close" type="button">닫기 ×</button>
-    <div class="viewer-pair" role="group" aria-label="확대할 비교 화면" hidden>
-      <button type="button" data-viewer-side="before">개편 전</button>
-      <button type="button" data-viewer-side="after">개편 후</button>
-    </div>
-    <img alt=""><p aria-live="polite"></p><a class="image-original" target="_blank" rel="noopener" hidden>원본 이미지 열기</a>`;
-  document.body.append(viewer);
-  const viewerPair = viewer.querySelector('.viewer-pair');
-  let activeGallery = null;
-
-  function displayImage(button) {
-    const {image, caption} = button.dataset;
-    const preview = viewer.querySelector('img');
-    preview.src = image;
-    preview.alt = button.dataset.fullAlt ?? caption;
-    viewer.querySelector('p').textContent = caption;
-    const original = viewer.querySelector('.image-original');
-    original.href = image;
-    original.hidden = !button.hasAttribute('data-full-image');
-    const side = button.closest('.comparison-frame')?.dataset.comparisonSide;
-    for (const toggle of viewerPair.querySelectorAll('[data-viewer-side]')) {
-      toggle.setAttribute('aria-pressed', String(toggle.dataset.viewerSide === side));
+  function renderComparison(item) {
+    const beforeId = i => `compare-${item.id}-before-${i}`;
+    const options = item.before.length > 1 ? `<div class="cmp-options" role="group" aria-label="개편 전 화면 선택"><span>이전 화면</span>${item.before.map((s, i) => `<button type="button" data-before-option aria-controls="${esc(beforeId(i))}" aria-pressed="${i === 0}">${esc(s.option ?? s.title)}</button>`).join('')}</div>` : '';
+    return `<p class="case-lead">${esc(item.body)}</p>${options}
+      <div class="cmp-gallery">
+        ${item.before.map((s, i) => renderComparisonFrame(s, 'before', beforeId(i), i !== 0)).join('')}
+        ${renderComparisonFrame(item.after, 'after', `compare-${item.id}-after`, false)}
+      </div>${item.inPlay ? `<div class="in-play">${renderStoryFrame(item.inPlay)}</div>` : ''}`;
+  }
+  function selectBeforeOption(selected) {
+    for (const option of selected.parentElement.querySelectorAll('[data-before-option]')) {
+      const on = option === selected;
+      option.setAttribute('aria-pressed', String(on));
+      document.getElementById(option.getAttribute('aria-controls')).hidden = !on;
     }
   }
 
+  /* ---------- 팀 프로젝트 페이지 (PDF 형식) ---------- */
+  const OWNER = {me: '주로 구현', part: '일부 구현', team: '팀원 구현'};
+
+  function sectionHead(eyebrow, title, lead) {
+    return `<p class="eyebrow">${esc(eyebrow)}</p><h2 class="sec-title">${esc(title)}</h2>${lead ? `<p class="sec-lead">${esc(lead)}</p>` : ''}`;
+  }
+
+  function renderCover(p) {
+    return `<header class="cover">
+      <div class="cover-inner wrap">
+        <a class="cover-back" href="./#work">← 프로젝트 목록</a>
+        <div class="cover-top">
+          <div class="cover-copy">
+            <p class="cover-num"><span>${esc(p.number)}</span></p>
+            <p class="cover-kind">${esc(p.kind)}</p>
+            <h1 id="project-title">${esc(projectName(p))}</h1>
+            <p class="cover-intro">${esc(p.intro)}</p>
+            <a class="cover-btn" href="#video">▶ 시연 영상</a>
+          </div>
+          <img class="cover-img" src="${esc(p.cover)}" alt="" width="1280" height="720">
+        </div>
+        <div class="cover-facts">
+          <dl>
+            <div><dt>기간</dt><dd>${esc(p.period)}</dd></div>
+            <div><dt>팀 구성</dt><dd>${esc(p.team)}</dd></div>
+            <div><dt>개발 환경</dt><dd>${esc(p.env)}</dd></div>
+          </dl>
+          <div class="cover-roles"><p>담당 역할</p><ul>${p.roles.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>
+        </div>
+        ${p.stats?.length ? `<div class="cover-stats">${p.stats.map(s => {
+          const inner = `<strong>${esc(s.value)}</strong><span>${esc(s.label)}</span>`;
+          return s.href ? `<a href="${esc(s.href)}">${inner}</a>` : `<div>${inner}</div>`;
+        }).join('')}</div>` : ''}
+      </div>
+    </header>`;
+  }
+
+  function renderArchitecture(a) {
+    return `<section class="sec wrap" id="architecture">
+      ${sectionHead('Architecture', a.title)}
+      <div class="arch">
+        <ol class="arch-notes">${a.notes.map(n => `<li>
+          <h3>${esc(n.title)}</h3>
+          <p><b>문제</b>${esc(n.problem)}</p>
+          <p><b>해결</b>${esc(n.solution)}</p>
+        </li>`).join('')}</ol>
+        <div class="arch-board">
+          <div class="arch-grid">${a.nodes.map(n => `<div class="node node-${n.owner}">
+            <small>${esc(n.cls)}</small><strong>${esc(n.title)}</strong><span>${esc(n.desc)}</span>
+            <em class="visually-hidden">${OWNER[n.owner]}</em>
+          </div>`).join('')}</div>
+          <p class="legend"><span class="lg lg-me"></span>주로 구현 <span class="lg lg-part"></span>일부 구현 <span class="lg lg-team"></span>팀원 구현</p>
+          <p class="arch-foot">커밋 기록 기준으로 구분했습니다. 구현에는 AI 코딩 도구를 활용했고, 구조 설계와 규칙 결정, 실제 동작·성능 검증을 직접 맡았습니다.</p>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function renderFeature(f, i) {
+    const visual = `${f.code ? renderCode(f.code) : ''}${f.image ? `<button class="zoom feature-img" type="button" data-image="${esc(f.image.src)}" data-caption="${esc(f.image.alt)}" aria-label="화면 크게 보기"><img src="${esc(f.image.src)}" alt="${esc(f.image.alt)}" loading="lazy" width="960" height="540"></button>` : ''}`;
+    return `<article class="feature${visual ? '' : ' feature-solo'}" id="feature-${esc(f.id)}">
+      <div class="feature-text">
+        <p class="feature-num">Feature ${String(i + 1).padStart(2, '0')}</p>
+        <h3>${esc(f.title)}</h3>
+        <div class="step"><h4><span>01</span>목표</h4><p>${esc(f.goal)}</p></div>
+        <div class="step"><h4><span>02</span>설계 · 구현</h4><p>${esc(f.design)}</p></div>
+        <div class="step"><h4><span>03</span>결과</h4><p>${esc(f.result)}</p></div>
+      </div>
+      ${visual ? `<div class="feature-visual">${visual}</div>` : ''}
+    </article>`;
+  }
+
+  function renderTrouble(t, i) {
+    const d = t.details;
+    return `<article class="trouble" id="trouble-${esc(t.id)}">
+      <div class="trouble-head">
+        <p class="feature-num">Case ${String(i + 1).padStart(2, '0')}</p>
+        <h3>${esc(t.title)}</h3>
+        ${t.metric ? `<p class="metric"><strong>${esc(t.metric)}</strong><span>${esc(t.metricLabel)}</span></p>` : ''}
+      </div>
+      <dl class="trouble-grid">
+        <div><dt>문제</dt><dd>${esc(t.problem)}</dd></div>
+        <div><dt>원인</dt><dd>${esc(t.cause)}</dd></div>
+        <div><dt>해결</dt><dd>${esc(t.fix)}</dd></div>
+        <div><dt>결과</dt><dd>${esc(t.result)}</dd></div>
+      </dl>
+      ${t.code ? renderCode(t.code) : ''}
+      ${d ? `<details class="more">
+        <summary>측정 조건과 검증 화면 보기</summary>
+        <p>${esc(d.conditions)}</p>
+        <div class="table-scroll"><table>
+          <caption>${esc(d.caption)}</caption>
+          <thead><tr>${d.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>${d.rows.map(r => `<tr>${r.map((v, k) => k === 0 ? `<th scope="row">${esc(v)}</th>` : `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div>
+        <div class="grid-3">${d.images.map(renderStill).join('')}</div>
+      </details>` : ''}
+    </article>`;
+  }
+
+  function renderRelated(ids) {
+    return `<div class="related">${ids.map(find).map(p => `
+      <a href="${projectUrl(p.id)}"><img src="${esc(p.poster)}" alt="" loading="lazy" width="320" height="180"><span><strong>${esc(p.name)}</strong><small>${esc(p.summary)}</small></span><b aria-hidden="true">→</b></a>`).join('')}</div>`;
+  }
+
+  function renderNext(p) {
+    const idx = mainProjects.indexOf(p);
+    const next = mainProjects[(idx + 1) % mainProjects.length];
+    return `<nav class="next wrap" aria-label="다음 프로젝트"><a href="${projectUrl(next.id)}"><small>다음 프로젝트 ${esc(next.number)}</small><strong>${esc(projectName(next))}</strong><b aria-hidden="true">→</b></a></nav>`;
+  }
+
+  function renderMainProject(p) {
+    const navItems = [['video', 'Video']];
+    navItems.push(['architecture', 'Architecture']);
+    if (p.uiEvolution) navItems.push(['ui-evolution', 'UI 개편']);
+    navItems.push(['features', 'Features']);
+    if (p.troubleshooting?.length) navItems.push(['troubleshooting', 'Troubleshooting']);
+    if (p.planning) navItems.push(['planning', '기획']);
+    navItems.push(['learnings', 'Learnings']);
+
+    const ui = p.uiEvolution ? `<section class="sec wrap" id="ui-evolution">
+      ${sectionHead('UI Redesign', '화면별 UI 개편 전후', p.uiEvolution.body)}
+      <div class="cases">${p.uiEvolution.cases.map((c, i) => `<details class="case" id="case-${esc(c.id)}"${i === 0 ? ' open' : ''}>
+        <summary><span class="case-label">${esc(c.label)}</span><span class="case-title">${esc(c.title)}</span></summary>
+        <div class="case-body">${renderComparison(c)}</div>
+      </details>`).join('')}</div>
+    </section>` : '';
+
+    const planning = p.planning ? `<section class="sec wrap" id="planning">
+      ${sectionHead('Planning', p.planning.title, p.planning.body)}
+      ${p.planning.items ? `<div class="plan-grid">${p.planning.items.map(it => `<div class="plan"><h3>${esc(it.title)}</h3><p>${esc(it.body)}</p></div>`).join('')}</div>` : ''}
+      ${p.planning.images ? `<div class="grid-2">${p.planning.images.map(renderStill).join('')}</div>` : ''}
+    </section>` : '';
+
+    projectPage.innerHTML = `
+      ${renderCover(p)}
+      <nav class="subnav" aria-label="프로젝트 섹션"><div class="wrap">${navItems.map(([id, label]) => `<a href="#${id}" data-target="${id}">${esc(label)}</a>`).join('')}</div></nav>
+      <section class="sec wrap" id="video">
+        ${sectionHead('Video', `${projectName(p)} 시연`)}
+        ${renderMediaBlock(p)}
+        ${p.gameShots ? `<div class="grid-${p.gameShots.frames.length === 2 ? 2 : 3} shots">${p.gameShots.frames.map(renderStoryFrame).join('')}</div>` : ''}
+      </section>
+      ${renderArchitecture(p.architecture)}
+      ${ui}
+      <section class="sec wrap" id="features">
+        ${sectionHead('Features', '주요 구현')}
+        ${p.features.map(renderFeature).join('')}
+      </section>
+      ${p.troubleshooting?.length ? `<section class="sec wrap" id="troubleshooting">
+        ${sectionHead('Troubleshooting', '문제 해결')}
+        ${p.troubleshooting.map(renderTrouble).join('')}
+      </section>` : ''}
+      ${planning}
+      <section class="sec wrap" id="learnings">
+        ${sectionHead('Learnings', '배운 점')}
+        <ol class="learn-grid">${p.learnings.map((l, i) => `<li><small>Learning ${String(i + 1).padStart(2, '0')}</small><p>${esc(l)}</p></li>`).join('')}</ol>
+        ${p.retrospective ? `<p class="retro"><b>범위 회고</b>${esc(p.retrospective)}</p>` : ''}
+        ${p.related?.length ? `<h3 class="related-title">관련 작업</h3>${renderRelated(p.related)}` : ''}
+      </section>
+      ${renderNext(p)}`;
+    renderMedia(p.media.findIndex(m => m.src || m.image));
+    watchSubnav();
+  }
+
+  function watchSubnav() {
+    const links = [...projectPage.querySelectorAll('.subnav a')];
+    const targets = links.map(a => document.getElementById(a.dataset.target)).filter(Boolean);
+    const update = () => {
+      let current = targets[0]?.id;
+      for (const t of targets) if (t.getBoundingClientRect().top < 160) current = t.id;
+      for (const a of links) a.classList.toggle('active', a.dataset.target === current);
+    };
+    addEventListener('scroll', update, {passive: true});
+    update();
+  }
+
+  /* ---------- 하위 작업 페이지 (가구·모션·아이콘 도구) ---------- */
+  function renderSubProject(p) {
+    const parent = p.parent ? find(p.parent) : null;
+    const facts = p.facts?.length ? `<dl class="sub-facts">${p.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
+    const imagesOnly = p.media.every(m => m.image);
+    const mediaBlock = imagesOnly
+      ? `<div class="grid-${p.media.length >= 3 ? 3 : 2}">${p.media.map(m => renderStoryFrame({src: m.image, title: m.label, scope: m.scope, alt: m.alt ?? m.label, caption: m.caption})).join('')}</div>`
+      : renderMediaBlock(p);
+    projectPage.innerHTML = `
+      <div class="sub wrap">
+        <a class="sub-back" href="${parent ? projectUrl(parent.id) : './#work'}">← ${parent ? esc(projectName(parent)) + '로 돌아가기' : '프로젝트 목록'}</a>
+        <p class="eyebrow">${esc(p.kind)}${p.tag ? ` · ${esc(p.tag)}` : ''}</p>
+        <h1 id="project-title" class="sub-title">${esc(projectName(p))}</h1>
+        <p class="sec-lead">${esc(p.headline)}</p>
+        <p class="sub-role"><b>역할</b>${esc(p.role)}</p>
+        ${facts}
+        <section class="sec-tight"><h2 class="sub-h">${esc(p.mediaTitle ?? '시연')}</h2>${mediaBlock}</section>
+        ${p.visualStory ? `<section class="sec-tight"><h2 class="sub-h">${esc(p.visualStory.title)}</h2><div class="grid-${p.visualStory.frames.length >= 3 ? 3 : 2}">${p.visualStory.frames.map(renderStoryFrame).join('')}</div></section>` : ''}
+        ${(p.sections ?? []).map((s, i) => `<section class="sec-tight sub-sec" id="project-section-${i + 1}">
+          <h2 class="sub-h">${esc(s.title)}</h2>
+          ${(typeof s.body === 'string' ? [s.body] : (s.body ?? [])).map(t => `<p>${esc(t)}</p>`).join('')}
+          ${s.code ? `${s.code.note ? `<p>${esc(s.code.note)}</p>` : ''}${renderCode(s.code)}` : ''}
+          ${s.links?.length ? `<p class="links">${s.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join('')}</p>` : ''}
+        </section>`).join('')}
+      </div>`;
+    if (!imagesOnly) renderMedia(p.media.findIndex(m => m.src));
+  }
+
+  /* ---------- 이미지 확대 ---------- */
+  const projectPage = $('#project-page');
+  const viewer = document.createElement('dialog');
+  viewer.className = 'viewer';
+  viewer.setAttribute('aria-label', '이미지 크게 보기');
+  viewer.innerHTML = `<button class="viewer-close" type="button">닫기 ×</button>
+    <div class="viewer-pair" role="group" aria-label="비교 화면" hidden><button type="button" data-viewer-side="before">개편 전</button><button type="button" data-viewer-side="after">개편 후</button></div>
+    <img alt=""><p aria-live="polite"></p>`;
+  document.body.append(viewer);
+  const viewerPair = viewer.querySelector('.viewer-pair');
+  let activeGallery = null;
+  function displayImage(button) {
+    viewer.querySelector('img').src = button.dataset.image;
+    viewer.querySelector('img').alt = button.dataset.caption ?? '';
+    viewer.querySelector('p').textContent = button.dataset.caption ?? '';
+    const side = button.closest('.cmp-frame')?.dataset.comparisonSide;
+    for (const t of viewerPair.querySelectorAll('[data-viewer-side]')) t.setAttribute('aria-pressed', String(t.dataset.viewerSide === side));
+  }
   function openImage(button) {
-    projectPage.querySelectorAll('video').forEach(video => video.pause());
-    activeGallery = button.closest('.evolution-gallery');
+    projectPage.querySelectorAll('video').forEach(v => v.pause());
+    activeGallery = button.closest('.cmp-gallery');
     viewerPair.hidden = !activeGallery;
     displayImage(button);
     viewer.showModal();
   }
-  viewerPair.addEventListener('click', event => {
-    const toggle = event.target.closest('[data-viewer-side]');
-    if (!toggle || !activeGallery) return;
-    const frame = activeGallery.querySelector(`[data-comparison-side="${toggle.dataset.viewerSide}"]:not([hidden])`);
+  viewerPair.addEventListener('click', e => {
+    const t = e.target.closest('[data-viewer-side]');
+    if (!t || !activeGallery) return;
+    const frame = activeGallery.querySelector(`[data-comparison-side="${t.dataset.viewerSide}"]:not([hidden])`);
     displayImage(frame.querySelector('[data-image]'));
   });
   viewer.querySelector('.viewer-close').addEventListener('click', () => viewer.close());
-  viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
   viewer.addEventListener('close', () => { activeGallery = null; });
 
-  const requestedId = new URLSearchParams(location.search).get('project');
-  const selectedProject = data.projects.find(project => project.id === requestedId);
-  if (selectedProject) {
+  projectPage.addEventListener('click', e => {
+    const before = e.target.closest('[data-before-option]');
+    if (before) selectBeforeOption(before);
+    const tab = e.target.closest('[data-media]');
+    if (tab) renderMedia(Number(tab.dataset.media), true);
+    const still = e.target.closest('[data-image]');
+    if (still) openImage(still);
+  });
+
+  /* ---------- 라우팅 ---------- */
+  const selected = find(new URLSearchParams(location.search).get('project'));
+  if (selected) {
     $('#home-content').hidden = true;
     projectPage.hidden = false;
+    document.body.classList.add('on-project');
     $('.skip-link').href = '#project-title';
-    document.title = `${projectName(selectedProject)} · 이경준 포트폴리오`;
-    renderProject(selectedProject);
-    if (location.hash) requestAnimationFrame(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:'instant'}));
+    document.title = `${projectName(selected)} · 이경준 포트폴리오`;
+    currentProject = selected;
+    if (selected.architecture) renderMainProject(selected); else renderSubProject(selected);
+    if (location.hash) requestAnimationFrame(() => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target?.tagName === 'DETAILS') target.open = true;
+      target?.scrollIntoView({behavior: 'instant'});
+    });
   }
 })();
