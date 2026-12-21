@@ -309,7 +309,7 @@ window.PORTFOLIO = {
    "headline": "출격 전 준비부터, 돌아온 뒤의 정리까지.",
    "role": "팀장·PM · 전체 기획(개발 중반까지) · 게임 UI 전반과 전투 HUD 개발",
    "number": "01",
-   "intro": "1~4명이 지하 정거장에서 다른 차원으로 출격해 도시에 필요한 물자를 회수하는 TPS 협동 익스트랙션 게임입니다. 5인 개발자 팀에서 기획·PM으로 시작했고, 개발 중반 UI 담당 팀원의 공백을 이어받아 정거장부터 레이드 HUD, 튜토리얼과 엔딩까지 게임 UI 전반을 완성했습니다.",
+   "intro": "1~4명이 지하 정거장에서 다른 차원으로 출격해 도시에 필요한 물자를 회수하는 TPS 협동 익스트랙션 게임입니다. 5인 개발자 팀에서 기획·PM으로 시작했고, 개발 중반 UI 담당 팀원의 공백을 이어받아 정거장부터 레이드 HUD, 튜토리얼과 메인 메뉴까지 게임 UI 전반을 완성했습니다.",
    "cover": "assets/pado-ui-feature.webp",
    "period": "2026.10.01 – 2026.12.10",
    "team": "5명 · 개발자 캠프(전원 개발)",
@@ -318,7 +318,7 @@ window.PORTFOLIO = {
     "팀장·PM, 개발 중반까지 전체 기획",
     "정거장·인벤토리·상점·제작·의뢰·지도 등 게임 UI 전반",
     "레이드 HUD 개발과 HUD 갱신 비용 최적화",
-    "튜토리얼·메인 메뉴·엔딩과 패키징 빌드 마감"
+    "튜토리얼·메인 메뉴와 패키징 빌드 마감"
    ],
    "stats": [
     {
@@ -452,7 +452,13 @@ window.PORTFOLIO = {
      "code": {
       "file": "PDRaidHUDEquipment.cpp",
       "source": "void ShowIfChanged(UWidget* Widget, bool bVisible)\n{\n\tconst auto Visibility = bVisible\n\t\t? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed;\n\tif (Widget && Widget->GetVisibility() != Visibility)\n\t\tWidget->SetVisibility(Visibility);\n}\n\nvoid SetCountIfChanged(UTextBlock* Widget, TOptional<int32>& Displayed, int32 Count)\n{\n\tif (!Widget || (Displayed.IsSet() && Displayed.GetValue() == Count)) return;\n\tSetTextIfChanged(Widget, FText::AsNumber(Count));\n\tDisplayed = Count;\n}"
-     }
+     },
+     "images": [
+      {
+       "src": "assets/pado-loot-prompt.webp",
+       "alt": "바닥의 상자에 가까이 가자 E 열기 안내가 뜬 화면"
+      }
+     ]
     },
     {
      "id": "station-flow",
@@ -467,10 +473,28 @@ window.PORTFOLIO = {
     },
     {
      "id": "finishing",
-     "title": "첫 실행부터 엔딩까지 끊기지 않게 마감했습니다",
-     "goal": "기능이 각자 완성돼도 처음 실행한 사람이 조작을 배우고 엔딩까지 가는 길이 이어져야 게임이 됩니다.",
-     "design": "첫 실행 시 튜토리얼로 들어가 오퍼레이터 무전 12줄과 자막, 키 안내, 목표 마커로 조작을 익히게 했습니다. 메인 메뉴 배경을 정거장 3D 장면으로 바꾸고, 최종 보스 처치 후 엔딩 영상과 크레딧으로 이어지게 했습니다. HUD에는 피격 방향, 무기별 조준점, 기절한 아군의 방향과 거리를 더했습니다.",
-     "result": "패키징 빌드에서 튜토리얼·메인 메뉴 맵이 빠지던 문제까지 고쳐, 첫 실행부터 엔딩까지 빌드에서 이어집니다. 화면마다 달랐던 색은 공용 팔레트와 공용 위젯으로 통일했습니다."
+     "title": "첫 실행부터 레이드까지 끊기지 않게 마감했습니다",
+     "goal": "기능이 각자 완성돼도 처음 실행한 사람이 조작을 배우고 정거장을 거쳐 레이드까지 자연스럽게 이어져야 게임이 됩니다.",
+     "design": "첫 실행 시 튜토리얼로 들어가 오퍼레이터 무전 12줄과 자막, 키 안내, 목표 마커로 조작을 익히게 했습니다. 메인 메뉴 배경은 정거장 3D 장면으로 바꿨습니다. 레이드 HUD에는 카메라 기준 피격 방향, 시야 안 적과 공격자 표식, 무기별 조준점, 기절한 아군의 방향과 거리를 더했습니다.",
+     "result": "패키징 빌드에서 튜토리얼·메인 메뉴 맵이 빠지던 문제까지 고쳐, 첫 실행부터 레이드까지 빌드에서 이어집니다. 화면마다 달랐던 색은 공용 팔레트와 공용 위젯으로 통일했습니다.",
+     "images": [
+      {
+       "src": "assets/pado-tutorial.webp",
+       "alt": "튜토리얼에서 오퍼레이터 무전 자막과 걷기·앉기 키 안내가 함께 보이는 화면"
+      },
+      {
+       "src": "assets/pado-main-menu.webp",
+       "alt": "정거장의 원형 게이트를 배경으로 한 PATHFINDER 메인 메뉴"
+      },
+      {
+       "src": "assets/pado-hud-hit.webp",
+       "alt": "피격 순간 화면 가장자리가 붉어지고 조준점 근처에 피격 방향이 표시된 레이드 HUD"
+      },
+      {
+       "src": "assets/pado-hud-enemy.webp",
+       "alt": "시야 안의 적 위에 주황색 표식이 뜬 레이드 전투 화면"
+      }
+     ]
     }
    ],
    "planning": {
@@ -565,8 +589,8 @@ window.PORTFOLIO = {
      "title": "패키징 빌드에서 튜토리얼과 메인 메뉴를 찾지 못함",
      "problem": "에디터에서는 정상이던 튜토리얼과 메인 메뉴가 패키징한 빌드에서는 열리지 않았습니다.",
      "cause": "쿠킹할 맵 목록 설정이 무시되어 두 맵이 빌드에 포함되지 않았습니다.",
-     "fix": "패키징 설정의 쿠킹 대상 맵을 바로잡고, 빌드에서 첫 실행부터 엔딩까지 직접 이어서 확인했습니다.",
-     "result": "최종 빌드에서 튜토리얼 → 정거장 → 레이드 → 엔딩이 끊기지 않고 이어집니다."
+     "fix": "패키징 설정의 쿠킹 대상 맵을 바로잡고, 빌드에서 첫 실행부터 레이드까지 직접 이어서 확인했습니다.",
+     "result": "최종 빌드에서 튜토리얼 → 메인 메뉴 → 정거장 → 레이드가 끊기지 않고 이어집니다."
     }
    ],
    "learnings": [

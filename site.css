@@ -242,6 +242,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .feature-links a:hover { background: var(--panel); }
 .feature-visual { display: grid; gap: 16px; position: sticky; top: 72px; }
 .feature-img img { aspect-ratio: 16 / 9; }
+.feature-visual.many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.feature-visual.many .code { grid-column: 1 / -1; }
 
 /* code panel */
 .code { margin: 0; background: var(--code); border-radius: 10px; overflow: hidden; color: #e6e6e6; }

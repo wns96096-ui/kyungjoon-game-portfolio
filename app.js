@@ -202,7 +202,7 @@
         <div class="step"><h4><span>03</span>결과</h4><p>${esc(f.result)}</p></div>
         ${f.links?.length ? `<p class="feature-links">${f.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">▶ ${esc(l.label)} ↗</a>`).join('')}</p>` : ''}
       </div>
-      ${visual ? `<div class="feature-visual">${visual}</div>` : ''}
+      ${visual ? `<div class="feature-visual${(f.images?.length ?? 0) >= 3 ? ' many' : ''}">${visual}</div>` : ''}
     </article>`;
   }
 
