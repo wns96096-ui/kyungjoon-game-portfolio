@@ -8,8 +8,8 @@
   <meta property="og:type" content="website"><meta property="og:url" content="https://wns96096-ui.github.io/kyungjoon-game-portfolio/"><meta property="og:image" content="https://wns96096-ui.github.io/kyungjoon-game-portfolio/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://wns96096-ui.github.io/kyungjoon-game-portfolio/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="site.css?v=20261221-pf">
-  <script defer src="vendor/hls.min.js"></script><script defer src="content.js?v=20261221-pf"></script><script defer src="app.js?v=20261221-pf"></script>
+  <link rel="stylesheet" href="site.css?v=20261221-cap">
+  <script defer src="vendor/hls.min.js"></script><script defer src="content.js?v=20261221-cap"></script><script defer src="app.js?v=20261221-cap"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 바로 가기</a>
@@ -22,7 +22,7 @@
     <section class="hero wrap" aria-labelledby="hero-title">
       <p class="eyebrow">About me</p>
       <h1 id="hero-title">플레이어가 다음 행동을 바로 고르는 화면을<br>Unreal Engine으로 만듭니다</h1>
-      <p class="hero-copy">게임 클라이언트 개발자 이경준입니다. 최종 팀 프로젝트 PATHFINDER에서 기획·PM을 맡다가 게임 UI를 이어받아 튜토리얼부터 레이드 HUD까지 화면을 완성했고, HUD 갱신 비용과 처치 순간 멈춤을 측정해 줄였습니다. 이전 프로젝트에서는 거점 시스템과 멀티플레이 외형 동기화를 맡았습니다.</p>
+      <p class="hero-copy">게임 클라이언트 개발자 이경준입니다. 팀 프로젝트에서 기획·PM과 게임 UI를 맡았고, 성능 문제는 측정해서 고칩니다.</p>
       <ul class="pills" aria-label="주요 기술"><li>Unreal Engine 5</li><li>C++</li><li>UMG · MVVM</li><li>RPC · 복제</li><li>Steam OSS</li><li>에디터 플러그인</li></ul>
       <div class="hero-actions">
         <a class="btn btn-dark" href="assets/kyungjoon-resume.pdf?v=2" target="_blank" rel="noopener">이력서 PDF</a>
@@ -35,7 +35,7 @@
     <section id="skills" class="block wrap" aria-labelledby="skills-title">
       <p class="eyebrow">Proficiency</p>
       <h2 id="skills-title" class="block-title">보고 싶은 역량을 고르세요</h2>
-      <p class="block-lead">각 항목은 근거가 되는 프로젝트의 기능 설명과 코드로 바로 이동합니다.</p>
+      <p class="block-lead">누르면 근거가 되는 기능 설명과 코드로 바로 이동합니다.</p>
       <div class="skill-grid">
         <article class="skill" id="skill-ui">
           <h3>게임 UI</h3>
@@ -43,7 +43,6 @@
           <ul>
             <li><a href="?project=pado#ui-evolution">11개 화면 UI 개편 전후<small>PATHFINDER</small></a></li>
             <li><a href="?project=pado#feature-inventory-mvvm">인벤토리 상태·요청을 뷰모델로 분리<small>PATHFINDER</small></a></li>
-            <li><a href="?project=ft#feature-terminal">터미널 하나로 모은 거점 UI<small>Mya cat</small></a></li>
           </ul>
         </article>
         <article class="skill" id="skill-perf">
@@ -52,7 +51,6 @@
           <ul>
             <li><a href="?project=pado#trouble-hud">HUD 갱신 CPU 시간 71~76% 감소<small>PATHFINDER</small></a></li>
             <li><a href="?project=pado#trouble-hitch">처치 순간 1.7~3.5초 멈춤 제거<small>PATHFINDER</small></a></li>
-            <li><a href="?project=kc#trouble-rt-memory">캐릭터당 렌더 타깃 16 → 4 MiB(계산값)<small>후라이팬</small></a></li>
           </ul>
         </article>
         <article class="skill" id="skill-net">
@@ -61,7 +59,6 @@
           <ul>
             <li><a href="?project=kc#trouble-reenter">외형 동기화 최적화와 재입장 버그 수정<small>후라이팬</small></a></li>
             <li><a href="?project=kc#feature-facing">회전 입력 서버 검증(60Hz 제한)<small>후라이팬</small></a></li>
-            <li><a href="?project=pado#feature-station-flow">목적지·준비 상태 동기화와 탈출 확정<small>PATHFINDER</small></a></li>
           </ul>
         </article>
         <article class="skill" id="skill-pm">
@@ -70,7 +67,6 @@
           <ul>
             <li><a href="?project=pado#planning">5인 팀 기획·PM과 핵심 선택 설계<small>PATHFINDER</small></a></li>
             <li><a href="?project=kc#planning">후보 비교와 투표로 기획안 결정<small>후라이팬</small></a></li>
-            <li><a href="?project=pado#learnings">기획 범위와 일정 회고<small>PATHFINDER</small></a></li>
           </ul>
         </article>
         <article class="skill" id="skill-tool">
@@ -79,7 +75,6 @@
           <ul>
             <li><a href="?project=icons">아이템 아이콘 일괄 생성 플러그인<small>Unreal Editor</small></a></li>
             <li><a href="?project=ft#feature-quest-chain">DataTable 기반 의뢰 해금과 저장<small>Mya cat</small></a></li>
-            <li><a href="?project=pado#feature-finishing">튜토리얼·메인 메뉴·패키징 빌드 마감<small>PATHFINDER</small></a></li>
           </ul>
         </article>
       </div>
