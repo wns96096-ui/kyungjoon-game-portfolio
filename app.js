@@ -226,7 +226,7 @@
   }
 
   function renderFeature(f, i) {
-    const visual = `${f.code ? renderCode(f.code) : ''}${f.image ? `<button class="zoom feature-img" type="button" data-image="${esc(f.image.src)}" data-caption="${esc(f.image.alt)}" aria-label="화면 크게 보기"><img src="${esc(f.image.src)}" alt="${esc(f.image.alt)}" loading="lazy" width="960" height="540"></button>` : ''}${(f.images ?? []).map(im => `<button class="zoom feature-img" type="button" data-image="${esc(im.src)}" data-caption="${esc(im.alt)}" aria-label="화면 크게 보기"><img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy" width="960" height="540"></button>`).join('')}`;
+    const visual = `${f.video ? `<figure class="feature-video"><video controls muted loop playsinline preload="metadata"${f.video.poster ? ` poster="${esc(f.video.poster)}"` : ''} src="${esc(f.video.src)}" aria-label="${esc(f.video.alt ?? '')}"></video>${f.video.caption ? `<figcaption>${esc(f.video.caption)}</figcaption>` : ''}</figure>` : ''}${f.code ? renderCode(f.code) : ''}${f.image ? `<button class="zoom feature-img" type="button" data-image="${esc(f.image.src)}" data-caption="${esc(f.image.alt)}" aria-label="화면 크게 보기"><img src="${esc(f.image.src)}" alt="${esc(f.image.alt)}" loading="lazy" width="960" height="540"></button>` : ''}${(f.images ?? []).map(im => `<button class="zoom feature-img" type="button" data-image="${esc(im.src)}" data-caption="${esc(im.alt)}" aria-label="화면 크게 보기"><img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy" width="960" height="540"></button>`).join('')}`;
     return `<article class="feature${visual ? '' : ' feature-solo'}" id="feature-${esc(f.id)}">
       <div class="feature-text">
         <p class="feature-num">Feature ${String(i + 1).padStart(2, '0')}</p>

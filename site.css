@@ -380,3 +380,7 @@ thead th { border-bottom: 1px solid var(--ink); }
 .more li::before { content: ""; position: absolute; left: 0; top: 16px; width: 5px; height: 5px; background: var(--ink); }
 @media (max-width: 960px) { .more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .more-grid { grid-template-columns: 1fr; } }
+
+.feature-video { margin: 0; }
+.feature-video video { display: block; width: 100%; height: auto; border-radius: 10px; background: #000; }
+.feature-video figcaption { margin-top: 8px; font-size: .8rem; color: var(--soft); line-height: 1.5; }
