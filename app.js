@@ -30,16 +30,15 @@
   /* ---------- 홈: 프로젝트 목록 ---------- */
   const list = $('#project-list');
   if (list) list.innerHTML = mainProjects.map(p => `
-    <a class="project-row" href="${projectUrl(p.id)}">
-      <div class="project-row-copy">
-        <span class="project-row-num">${esc(p.number)}</span>
-        <p class="project-row-kind">${esc(p.kind)}</p>
-        <h3>${esc(projectName(p))}</h3>
-        <p class="project-row-meta">${esc(p.period)} · ${esc(p.team)}</p>
-        <ul>${p.roles.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-        <span class="project-row-more">자세히 보기 →</span>
-      </div>
+    <a class="project-card" href="${projectUrl(p.id)}">
       <img src="${esc(p.gamePoster ?? p.cover)}" alt="" width="1280" height="720" loading="lazy">
+      <div class="project-card-copy">
+        <p class="project-card-kind"><b>${esc(p.number)}</b>${esc(p.kind)}</p>
+        <h3>${esc(projectName(p))}</h3>
+        <p class="project-card-meta">${esc(p.period)} · ${esc(p.team)}</p>
+        <ul>${(p.homeRoles ?? p.roles.slice(0, 3)).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+        <span class="project-card-more">자세히 보기 →</span>
+      </div>
     </a>`).join('');
 
   /* ---------- 공용 렌더러 ---------- */
@@ -225,18 +224,50 @@
     svg.innerHTML = out;
   }
 
+  function openFold(target) {
+    const fold = target?.querySelector(':scope > details.fold');
+    if (fold) fold.open = true;
+  }
+  addEventListener('hashchange', () => openFold(document.getElementById(decodeURIComponent(location.hash.slice(1)))));
+
+  function zoomImage(im) {
+    return `<button class="zoom feature-img" type="button" data-image="${esc(im.src)}" data-caption="${esc(im.alt)}" aria-label="화면 크게 보기"><img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy" width="960" height="540"></button>`;
+  }
+
+  /* 기능: 한 줄 요약·결과·대표 화면을 먼저 보여 주고, 목표·설계·코드는 펼쳐 본다 */
   function renderFeature(f, i) {
-    const visual = `${f.video ? `<figure class="feature-video"><video controls muted loop playsinline preload="metadata"${f.video.poster ? ` poster="${esc(f.video.poster)}"` : ''} src="${esc(f.video.src)}" aria-label="${esc(f.video.alt ?? '')}"></video>${f.video.caption ? `<figcaption>${esc(f.video.caption)}</figcaption>` : ''}</figure>` : ''}${f.code ? renderCode(f.code) : ''}${f.image ? `<button class="zoom feature-img" type="button" data-image="${esc(f.image.src)}" data-caption="${esc(f.image.alt)}" aria-label="화면 크게 보기"><img src="${esc(f.image.src)}" alt="${esc(f.image.alt)}" loading="lazy" width="960" height="540"></button>` : ''}${(f.images ?? []).map(im => `<button class="zoom feature-img" type="button" data-image="${esc(im.src)}" data-caption="${esc(im.alt)}" aria-label="화면 크게 보기"><img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy" width="960" height="540"></button>`).join('')}`;
-    return `<article class="feature${visual ? '' : ' feature-solo'}" id="feature-${esc(f.id)}">
-      <div class="feature-text">
-        <p class="feature-num">Feature ${String(i + 1).padStart(2, '0')}</p>
-        <h3>${esc(f.title)}</h3>
-        <div class="step"><h4><span>01</span>목표</h4><p>${esc(f.goal)}</p></div>
-        <div class="step"><h4><span>02</span>설계 · 구현</h4><p>${esc(f.design)}</p></div>
-        <div class="step"><h4><span>03</span>결과</h4><p>${esc(f.result)}</p></div>
-        ${f.links?.length ? `<p class="feature-links">${f.links.map(l => l.internal ? `<a href="${esc(l.url)}">${esc(l.label)} →</a>` : `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">▶ ${esc(l.label)} ↗</a>`).join('')}</p>` : ''}
+    const images = [...(f.image ? [f.image] : []), ...(f.images ?? [])];
+    const videos = [...(f.video ? [f.video] : []), ...(f.videos ?? [])];
+    const videoFigure = v => `<figure class="feature-video"><video controls muted loop playsinline preload="metadata"${v.poster ? ` poster="${esc(v.poster)}"` : ''} src="${esc(v.src)}" aria-label="${esc(v.alt ?? '')}"></video>${v.caption ? `<figcaption>${esc(v.caption)}</figcaption>` : ''}</figure>`;
+    const lead = videos.length ? videoFigure(videos[0])
+      : images.length ? zoomImage(images[0])
+      : f.code ? `<div class="code-peek">${renderCode(f.code)}</div>` : '';
+    const rest = videos.length ? images : images.slice(1);
+    const restVideos = videos.slice(1);
+    const codeInDetail = f.code && (videos.length || images.length);
+    return `<article class="feature" id="feature-${esc(f.id)}">
+      <div class="feature-top${lead ? '' : ' feature-solo'}">
+        <div class="feature-text">
+          <p class="feature-num">Feature ${String(i + 1).padStart(2, '0')}</p>
+          <h3>${esc(f.title)}</h3>
+          ${f.summary ? `<p class="feature-sum">${esc(f.summary)}</p>` : ''}
+          <p class="feature-result"><b>결과</b>${esc(f.result)}</p>
+          ${f.links?.length ? `<p class="feature-links">${f.links.map(l => l.internal ? `<a href="${esc(l.url)}">${esc(l.label)} →</a>` : `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">▶ ${esc(l.label)} ↗</a>`).join('')}</p>` : ''}
+        </div>
+        ${lead ? `<div class="feature-visual">${lead}</div>` : ''}
       </div>
-      ${visual ? `<div class="feature-visual${(f.images?.length ?? 0) >= 3 ? ' many' : ''}">${visual}</div>` : ''}
+      <details class="fold">
+        <summary><span>목표와 설계${codeInDetail ? ', 코드' : ''}${restVideos.length ? ', 다른 영상' : ''} 자세히 보기</span></summary>
+        <div class="fold-body">
+          <div class="steps">
+            <div class="step"><h4><span>01</span>목표</h4><p>${esc(f.goal)}</p></div>
+            <div class="step"><h4><span>02</span>설계 · 구현</h4><p>${esc(f.design)}</p></div>
+          </div>
+          ${codeInDetail ? renderCode(f.code) : ''}
+          ${restVideos.length ? `<div class="fold-images">${restVideos.map(videoFigure).join('')}</div>` : ''}
+          ${rest.length ? `<div class="fold-images">${rest.map(zoomImage).join('')}</div>` : ''}
+        </div>
+      </details>
     </article>`;
   }
 
@@ -250,21 +281,27 @@
       </div>
       <dl class="trouble-grid">
         <div><dt>문제</dt><dd>${esc(t.problem)}</dd></div>
-        <div><dt>원인</dt><dd>${esc(t.cause)}</dd></div>
-        <div><dt>해결</dt><dd>${esc(t.fix)}</dd></div>
         <div><dt>결과</dt><dd>${esc(t.result)}</dd></div>
       </dl>
-      ${t.code ? renderCode(t.code) : ''}
-      ${d ? `<details class="more">
-        <summary>측정 조건과 검증 화면 보기</summary>
-        <p>${esc(d.conditions)}</p>
-        <div class="table-scroll"><table>
-          <caption>${esc(d.caption)}</caption>
-          <thead><tr>${d.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
-          <tbody>${d.rows.map(r => `<tr>${r.map((v, k) => k === 0 ? `<th scope="row">${esc(v)}</th>` : `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
-        </table></div>
-        <div class="grid-3">${d.images.map(renderStill).join('')}</div>
-      </details>` : ''}
+      <details class="fold">
+        <summary><span>원인과 해결${t.code ? ', 코드' : ''} 자세히 보기</span></summary>
+        <div class="fold-body">
+          <dl class="trouble-grid trouble-detail">
+            <div><dt>원인</dt><dd>${esc(t.cause)}</dd></div>
+            <div><dt>해결</dt><dd>${esc(t.fix)}</dd></div>
+          </dl>
+          ${t.code ? renderCode(t.code) : ''}
+          ${d ? `<div class="measure"><h4>측정 조건과 검증 화면</h4>
+            <p>${esc(d.conditions)}</p>
+            <div class="table-scroll"><table>
+              <caption>${esc(d.caption)}</caption>
+              <thead><tr>${d.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
+              <tbody>${d.rows.map(r => `<tr>${r.map((v, k) => k === 0 ? `<th scope="row">${esc(v)}</th>` : `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table></div>
+            <div class="grid-3">${d.images.map(renderStill).join('')}</div>
+          </div>` : ''}
+        </div>
+      </details>
     </article>`;
   }
 
@@ -320,6 +357,7 @@
       ${ui}
       <section class="sec wrap" id="features">
         ${sectionHead('Features', '주요 구현')}
+        <ol class="feature-index">${p.features.map(f => `<li><a href="#feature-${esc(f.id)}"><strong>${esc(f.title)}</strong>${f.summary ? `<span>${esc(f.summary)}</span>` : ''}</a></li>`).join('')}</ol>
         ${p.features.map(renderFeature).join('')}
       </section>
       ${p.troubleshooting?.length ? `<section class="sec wrap" id="troubleshooting">
@@ -441,6 +479,7 @@
     if (location.hash) requestAnimationFrame(() => {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (target?.tagName === 'DETAILS') target.open = true;
+      openFold(target);
       target?.scrollIntoView({behavior: 'instant'});
     });
   }

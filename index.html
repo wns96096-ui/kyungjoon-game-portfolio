@@ -8,8 +8,8 @@
   <meta property="og:type" content="website"><meta property="og:url" content="https://wns96096-ui.github.io/kyungjoon-game-portfolio/"><meta property="og:image" content="https://wns96096-ui.github.io/kyungjoon-game-portfolio/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://wns96096-ui.github.io/kyungjoon-game-portfolio/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="site.css?v=20261221-mocap">
-  <script defer src="vendor/hls.min.js"></script><script defer src="content.js?v=20261221-mocap"></script><script defer src="app.js?v=20261221-mocap"></script>
+  <link rel="stylesheet" href="site.css?v=20261221-skim">
+  <script defer src="vendor/hls.min.js"></script><script defer src="content.js?v=20261221-skim"></script><script defer src="app.js?v=20261221-skim"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 바로 가기</a>
@@ -20,16 +20,22 @@
   <main id="main">
     <div id="home-content">
     <section class="hero wrap" aria-labelledby="hero-title">
-      <p class="eyebrow">About me</p>
-      <h1 id="hero-title">플레이어가 다음 행동을 바로 고르는 화면을<br>Unreal Engine으로 만듭니다</h1>
-      <p class="hero-copy">게임 클라이언트 개발자 이경준입니다. 팀 프로젝트에서 기획·PM과 게임 UI를 맡았고, 성능 문제는 측정해서 고칩니다.</p>
-      <ul class="pills" aria-label="주요 기술"><li>Unreal Engine 5</li><li>C++</li><li>UMG · MVVM</li><li>RPC · 복제</li><li>Steam OSS</li><li>에디터 플러그인</li></ul>
-      <div class="hero-actions">
-        <a class="btn btn-dark" href="assets/kyungjoon-resume.pdf?v=2" target="_blank" rel="noopener">이력서 PDF</a>
-        <a class="btn" href="https://github.com/wns96096-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="btn" href="https://think95592.tistory.com/" target="_blank" rel="noopener noreferrer">개발 블로그</a>
-        <button class="btn copy-email" type="button" data-email="wns96096@gmail.com" aria-label="이메일 주소 복사">wns96096@gmail.com <span class="copy-label">복사</span></button>
+      <div class="hero-copy-col">
+        <p class="eyebrow">Game Client Developer · 이경준</p>
+        <h1 id="hero-title">플레이어가 다음 행동을 바로 고르는 화면을 Unreal Engine으로 만듭니다</h1>
+        <p class="hero-copy">팀 프로젝트 3개에서 기획·PM과 게임 UI, 멀티플레이 동기화를 맡았고, 성능 문제는 측정해서 고칩니다.</p>
+        <ul class="pills" aria-label="주요 기술"><li>Unreal Engine 5</li><li>C++</li><li>UMG · MVVM</li><li>RPC · 복제</li><li>GAS</li><li>에디터 플러그인</li></ul>
+        <div class="hero-actions">
+          <a class="btn btn-dark" href="assets/kyungjoon-resume.pdf?v=2" target="_blank" rel="noopener">이력서 PDF</a>
+          <a class="btn" href="https://github.com/wns96096-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="btn" href="https://think95592.tistory.com/" target="_blank" rel="noopener noreferrer">개발 블로그</a>
+          <button class="btn copy-email" type="button" data-email="wns96096@gmail.com" aria-label="이메일 주소 복사">wns96096@gmail.com <span class="copy-label">복사</span></button>
+        </div>
       </div>
+      <figure class="trailer" id="trailer">
+        <video controls playsinline muted preload="metadata" poster="assets/pathfinder-trailer.webp" src="assets/pathfinder-trailer.mp4" aria-label="PATHFINDER 시연 트레일러">이 브라우저는 영상 재생을 지원하지 않습니다.</video>
+        <figcaption><b>PATHFINDER: Dead Sector</b> 시연 트레일러 · 70초. 직접 플레이해 촬영했고, 편집은 Claude, 음악은 Suno를 활용했습니다. <a href="https://youtu.be/KSTFS63dP8k" target="_blank" rel="noopener noreferrer">YouTube ↗</a></figcaption>
+      </figure>
     </section>
 
     <section id="skills" class="block wrap" aria-labelledby="skills-title">
@@ -78,15 +84,6 @@
           </ul>
         </article>
       </div>
-    </section>
-
-    <section id="trailer" class="block wrap" aria-labelledby="trailer-title">
-      <p class="eyebrow">Featured</p>
-      <h2 id="trailer-title" class="block-title">PATHFINDER: Dead Sector 시연 트레일러</h2>
-      <figure class="trailer">
-        <video controls playsinline muted preload="metadata" poster="assets/pathfinder-trailer.webp" src="assets/pathfinder-trailer.mp4" aria-label="PATHFINDER 시연 트레일러">이 브라우저는 영상 재생을 지원하지 않습니다.</video>
-        <figcaption>직접 플레이하며 촬영한 장면과 레벨 전경으로 구성한 70초 트레일러입니다. 연출과 장면 순서를 정하고, 전경 렌더링과 편집은 Claude, 음악은 Suno를 활용했습니다. <a href="https://youtu.be/KSTFS63dP8k" target="_blank" rel="noopener noreferrer">YouTube에서 보기 ↗</a></figcaption>
-      </figure>
     </section>
 
     <section id="work" class="block wrap" aria-labelledby="work-title">

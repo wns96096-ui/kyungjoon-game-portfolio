@@ -500,7 +500,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "PDInventoryViewModel.cpp",
       "source": "bool UPDInventoryViewModel::Submit(const FPDInventoryCommand& Command)\n{\n\tif (IsRequestPending())\n\t{\n\t\tShowStatus(PDInventoryUI::GetText(TEXT(\"Status.Pending\")));\n\t\treturn false;\n\t}\n\tSynchronousResults.Reset();\n\tint32 RequestId;\n\t{\n\t\tTGuardValue<bool> Submitting(bSubmitting, true);\n\t\tRequestId = Commands->SubmitCommand(Command);\n\t}\n\tPendingRequestId = RequestId;\n\t// 리슨 서버 호스트는 SubmitCommand 도중 응답할 수 있다.\n\t// 반환된 ID를 먼저 저장한 뒤 쌓인 응답을 처리한다.\n\tconst auto Completed = MoveTemp(SynchronousResults);\n\tfor (const auto& Result : Completed) HandleCommandCompleted(Result);\n\tPublishPending();\n\treturn true;\n}"
-     }
+     },
+     "summary": "화면을 여러 번 갈아엎어도 서버 요청 흐름은 그대로 유지되는 구조"
     },
     {
      "id": "inventory-commands",
@@ -515,7 +516,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "PDInventoryDiscard.cpp",
       "source": "// 요청이 본 아이템과 지금 아이템이 다르면 오래된 요청으로 거절\nif (!Source || Source->InstanceId != Command.ExpectedSourceId\n\t|| Source->Quantity != Command.ExpectedSourceQuantity)\n{\n\tResult.Status = EPDInventoryCommandStatus::Stale;\n\treturn Result;\n}\n\nFPDInventoryReplicatedState Plan = State;          // 사본에 먼저 적용\nResult.ContainerResult = From.TryRemove(Command.SourceSlot, Quantity, Removed);\n...\nResult.ContainerResult =\n\tPlanStationTrashItems(Discarded, Trash, TrashPlan, Command.TargetSlot);\nif (Result.ContainerResult != EPDItemContainerResult::Success)\n{\n\tResult.Status = EPDInventoryCommandStatus::StationTrashFull;\n\treturn Result;                                  // 아무것도 바뀌지 않음\n}\n// 전부 들어갈 때만 인벤토리와 휴지통을 함께 반영\nCommitState(MoveTemp(Plan), [&] { Trash->ServerCommitContainer(MoveTemp(TrashPlan)); });"
-     }
+     },
+     "summary": "어느 보관함에서 실행해도 전부 되거나 전부 안 되는 아이템 명령"
     },
     {
      "id": "raid-hud",
@@ -530,7 +532,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "PDRaidHUDEquipment.cpp",
       "source": "void ShowIfChanged(UWidget* Widget, bool bVisible)\n{\n\tconst auto Visibility = bVisible\n\t\t? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed;\n\tif (Widget && Widget->GetVisibility() != Visibility)\n\t\tWidget->SetVisibility(Visibility);\n}\n\nvoid SetCountIfChanged(UTextBlock* Widget, TOptional<int32>& Displayed, int32 Count)\n{\n\tif (!Widget || (Displayed.IsSet() && Displayed.GetValue() == Count)) return;\n\tSetTextIfChanged(Widget, FText::AsNumber(Count));\n\tDisplayed = Count;\n}"
-     }
+     },
+     "summary": "값이 바뀔 때만 갱신해 HUD 갱신 CPU 시간 71~76% 감소"
     },
     {
      "id": "station-flow",
@@ -541,7 +544,8 @@ window.PORTFOLIO = {
      "image": {
       "src": "assets/pado-station-after.webp",
       "alt": "원형 게이트 왼쪽에 의뢰, 오른쪽에 팀원 준비 상태와 목적지, 준비 버튼이 있는 정거장 홈"
-     }
+     },
+     "summary": "걸어 다니며 하던 정비와 출격을 메뉴형 홈 한 화면으로"
     },
     {
      "id": "quest-eval",
@@ -550,13 +554,14 @@ window.PORTFOLIO = {
      "design": "PDQuestEvaluation이 의뢰 하나의 목표별 현재량·요구량, 제출 가능 여부, 보상 공간, 불가 사유를 한 결과로 만듭니다. 서버 제출은 같은 판정에서 만든 거래를 그대로 반영하고, 거절 사유(QuestBlockReason)는 소유 클라이언트에 전달합니다. 보스 처치는 마지막 한 발과 상관없이 같은 레이드 파티 전원에게 인정되게 했습니다.",
      "result": "상인·지도·저널·알림이 같은 목표 배열을 읽어 화면마다 진행도가 어긋나지 않습니다. 공통 판정 도입 뒤 통합 회귀 검사 411개가 통과했습니다.",
      "image": {
-      "src": "assets/pado-station-after.webp",
-      "alt": "정거장 홈에 진행 중인 의뢰와 목적지, 원정대 준비 상태가 함께 보이는 화면"
+      "src": "assets/pado-quest-after.webp",
+      "alt": "같은 의뢰 화면 왼쪽의 탭이 현재와 완료 두 개로 정리돼 있다."
      },
      "code": {
       "file": "PDQuestEvaluation.h",
       "source": "/** 값 스냅샷만 담는다. UI, 저장, RPC, 인벤토리 포인터는 갖지 않는다. */\nstruct FPDQuestGoalProgress\n{\n\tFName Id;\n\tint32 Current = 0;\n\tint32 Required = 0;\n\tbool bKnown = false;\n\tbool bMet = false;\n};\n\nstruct FPDQuestEvaluation\n{\n\tbool bAccepted = false;\n\tbool bCompleted = false;\n\tbool bGoalsMet = false;\n\tbool bReadyToSubmit = false;   // 조건과 보상 공간이 모두 맞음\n\tbool bCanSubmit = false;       // 지금 열린 상인까지 고려\n\tEPDQuestBlockReason Reason = EPDQuestBlockReason::UnknownQuest;\n\tTArray<FPDQuestGoalProgress> Goals;        // 상인·지도·알림이 같은 배열을 읽음\n\tFPDInventoryServiceTransaction Submission; // 서버 제출이 그대로 반영\n};"
-     }
+     },
+     "summary": "서버와 상인·지도·알림이 같은 판정을 읽어 화면과 결과가 어긋나지 않게"
     },
     {
      "id": "ui-theme",
@@ -573,7 +578,8 @@ window.PORTFOLIO = {
        "src": "assets/pado-craft-after.webp",
        "alt": "같은 테마와 슬롯 부품을 쓰는 제작 화면"
       }
-     ]
+     ],
+     "summary": "팔레트만 바꾸면 모든 화면이 함께 바뀌는 공용 테마"
     },
     {
      "id": "loot-points",
@@ -588,7 +594,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "PDRaidLootDefinition.cpp",
       "source": "for (int32 I = 0; I < Locations.Num(); ++I)\n{\n\t// 보장 지점은 먼저 넣는다\n\tif (Guaranteed.IsValidIndex(I) && Guaranteed[I])\n\t{\n\t\tif (OutIndices.Num() < Count) OutIndices.Add(I);\n\t}\n\telse Rest.Add(I);\n}\nfor (int32 I = Rest.Num() - 1; I > 0; --I) Rest.Swap(I, Random.RandRange(0, I));\n\nconst double MinSq = FMath::Square(FMath::Max(0.0, MinSpacingCm));\nTArray<int32> Skipped;\nfor (const int32 Index : Rest)\n{\n\tif (OutIndices.Num() >= Count) break;\n\tconst bool bCrowded = MinSq > 0.0 && OutIndices.ContainsByPredicate(\n\t\t[&](const int32 Taken)\n\t\t{\n\t\t\treturn FVector::DistSquared(Locations[Taken], Locations[Index]) < MinSq;\n\t\t});\n\tif (bCrowded) Skipped.Add(Index); else OutIndices.Add(Index);\n}\n// 지점이 모자라면 간격 조건을 풀어 채운다\nfor (const int32 Index : Skipped)\n{\n\tif (OutIndices.Num() >= Count) break;\n\tOutIndices.Add(Index);\n}"
-     }
+     },
+     "summary": "후보 300여 곳에서 매 판 추첨하되 지역 물자 총량은 그대로"
     },
     {
      "id": "video-mocap",
@@ -599,7 +606,28 @@ window.PORTFOLIO = {
      "code": {
       "file": "PDGA_TimedAction.cpp",
       "source": "// 사용 시간(연구 보정 포함) 동안 몽타주가 딱 한 번 재생되게 한다.\n// 회복 시간이 줄면 동작도 같이 빨라져 완료 순간과 동작 끝이 맞는다.\nconst float PlayRate =\n\tMontage->GetPlayLength() / (Montage->RateScale * Duration);\nUseMontageToken = Character->PlayAnimationMontage(\n\tTEXT(\"TimedAction\"), Montage, PlayRate, bFullBody);\n\n// 시작 소리는 몽타주의 \"PD Use Sound\" 노티파이 위치(0~1)에 맞춰 낸다\nconst float StartSoundDelay =\n\tDuration * UPDAnimNotify_UseSound::FindFraction(UseMontage);"
-     }
+     },
+     "summary": "애니메이터 없이, 직접 연기한 영상으로 회복·투척 동작 제작",
+     "videos": [
+      {
+       "src": "assets/mocap-grenade.mp4",
+       "poster": "assets/mocap-grenade.webp",
+       "alt": "수류탄 투척을 직접 연기한 영상과 게임 캐릭터에 적용한 결과 비교",
+       "caption": "수류탄 견착과 투척. 왼쪽은 직접 촬영한 영상(얼굴은 가렸습니다), 오른쪽은 같은 동작을 게임 캐릭터에 적용한 결과입니다."
+      },
+      {
+       "src": "assets/mocap-injector.mp4",
+       "poster": "assets/mocap-injector.webp",
+       "alt": "회복 주사 동작을 직접 연기한 영상과 게임 캐릭터에 적용한 결과 비교",
+       "caption": "회복 주사 사용 동작"
+      },
+      {
+       "src": "assets/mocap-bandage.mp4",
+       "poster": "assets/mocap-bandage.webp",
+       "alt": "붕대 감는 동작을 직접 연기한 영상과 게임 캐릭터에 적용한 결과 비교",
+       "caption": "붕대 사용 동작"
+      }
+     ]
     },
     {
      "id": "finishing",
@@ -620,7 +648,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "PDTutorialLine.h",
       "source": "/** 이 줄을 언제 끝내고 다음 줄로 넘어가는가. */\nenum class EPDTutorialLineAdvance : uint8\n{\n\tTimed,             // 자막 시간이 지나면\n\tWindowOpened,      // 창(가방 등)이 열리면\n\tQuickslotAssigned, // 아이템이 퀵슬롯에 등록되면\n\tWindowClosed,      // 열린 창이 모두 닫히면\n\tItemUsed           // 아이템 수가 줄면(사용하면)\n};\n\n/**\n * 무전 대사 한 줄이다. 자막과 음성, 함께 띄울 키 안내를 묶는다.\n * 대사 DataTable의 행이며 행 이름이 대본 id(T01, T10a 등)다.\n * 트리거는 id만 가지므로 대본·음성을 바꿀 때 레벨을 건드리지 않는다.\n */"
-     }
+     },
+     "summary": "대본을 표로 관리해 레벨을 건드리지 않고 고치는 첫 실행 튜토리얼"
     }
    ],
    "planning": {
@@ -822,7 +851,12 @@ window.PORTFOLIO = {
       ]
      }
     ]
-   }
+   },
+   "homeRoles": [
+    "팀장·PM, 게임 UI 전반(11개 화면 개편)",
+    "HUD 갱신 CPU 시간 71~76% 감소",
+    "의뢰 판정·인벤토리 명령·전리품 배치 규칙"
+   ]
   },
   {
    "id": "ft",
@@ -1088,7 +1122,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "FTHubTerminal.cpp",
       "source": "void AFTHubTerminal::OpenHubWidget(AActor* Interactor)\n{\n\t// 진입 또는 복귀 카메라 보간이 끝나기 전에는 열기·닫기 입력을 모두 무시한다.\n\tif (bIsCameraTransitionInProgress)\n\t{\n\t\treturn;\n\t}\n\tif (bIsInComputerUseMode)\n\t{\n\t\tCloseHubWidget();\n\t\treturn;\n\t}\n\n\tEnterComputerUseMode(Interactor);   // 입력 모드와 카메라는 터미널이 소유\n\tif (!bIsInComputerUseMode)\n\t{\n\t\treturn;\n\t}\n\tPendingInteractor = Interactor;\n\tGetWorld()->GetTimerManager().SetTimer(\n\t\tShowHubWidgetTimerHandle, this,\n\t\t&AFTHubTerminal::ShowHubWidgetAfterCameraBlend, CameraBlendTime, false);\n}"
-     }
+     },
+     "summary": "흩어진 UI 제어를 터미널 하나로 모은 탭형 거점 화면"
     },
     {
      "id": "quest-state",
@@ -1103,7 +1138,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "FTObjectiveSubsystem.cpp",
       "source": "bool UFTObjectiveSubsystem::AcceptQuest(FName QuestID)\n{\n\tif (!AvailableQuestIDs.Contains(QuestID) || CompletedQuestIDs.Contains(QuestID))\n\t{\n\t\treturn false;\n\t}\n\tconst FTQuestStruct* Quest = FindQuestByID(QuestID);\n\tif (!Quest)\n\t{\n\t\treturn false;\n\t}\n\n\tAvailableQuestIDs.Remove(QuestID);\n\tActiveQuestIDs.Add(QuestID);\n\tActivateQuestProgress(*Quest);          // 이벤트 진행을 0부터 시작\n\tBroadcastQuestProgressChanged(QuestID); // 목록과 HUD 갱신\n\treturn true;\n}"
-     }
+     },
+     "summary": "수락 가능·진행 중·완료를 나눠 관리하는 의뢰 상태"
     },
     {
      "id": "quest-chain",
@@ -1114,7 +1150,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "FTObjectiveSubsystem.cpp",
       "source": "for (const FName& ShopItemID : Quest->UnlockedShopItemIDs)\n{\n\tShopSubsystem->UnlockShopItem(ShopItemID);\n}\n\nCompletedQuestIDs.Add(QuestID);\nAvailableQuestIDs.Remove(QuestID);\nActiveQuestIDs.Remove(QuestID);\n\nfor (const FName& NextQuestID : Quest->NextQuestIDs)\n{\n\tUnlockQuest(NextQuestID);\n}"
-     }
+     },
+     "summary": "표에 적은 연결대로 다음 의뢰가 열리고, 껐다 켜도 이어지는 진행"
     },
     {
      "id": "quest-events",
@@ -1129,7 +1166,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "FTObjectiveSubsystem.cpp",
       "source": "for (const FName& QuestID : ActiveQuestIDs)   // 진행 중인 의뢰만\n{\n\tconst FTQuestStruct* Quest = FindQuestByID(QuestID);\n\t...\n\tfor (int32 Index = 0; Index < Quest->EventConditions.Num(); ++Index)\n\t{\n\t\tconst FFTQuestConditionStruct& Condition = Quest->EventConditions[Index];\n\t\tif (!Condition.IsValid() || Condition.EventTag != EventTag)\n\t\t{\n\t\t\tcontinue;\n\t\t}\n\t\t// 아이템 필터가 있으면 해당 아이템 메시지만 반영\n\t\tif (!Condition.ItemID.IsNone() && Condition.ItemID != ItemID)\n\t\t{\n\t\t\tcontinue;\n\t\t}\n\t\tconst int32 Previous = ProgressValues[Index];\n\t\tProgressValues[Index] = FMath::Min(Previous + Count, Condition.RequiredCount);\n\t\tbProgressChanged |= ProgressValues[Index] != Previous;\n\t}\n\tif (bProgressChanged)\n\t{\n\t\tBroadcastQuestProgressChanged(QuestID);\n\t}\n}"
-     }
+     },
+     "summary": "게임 이벤트 23종을 조건으로 써서 코드 수정 없이 의뢰 추가"
     },
     {
      "id": "combined-craft",
@@ -1144,7 +1182,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "FTCraftingSubsystem.cpp",
       "source": "TMap<FName, int32> RequiredCounts;\nfor (const FTCraftIngredientStruct& Ingredient : Recipe.RequiredItems)\n{\n\tif (Ingredient.ItemID.IsNone() || Ingredient.Count <= 0)\n\t{\n\t\treturn false;\n\t}\n\tRequiredCounts.FindOrAdd(Ingredient.ItemID) += Ingredient.Count;\n}\n\nfor (const TPair<FName, int32>& RequiredItem : RequiredCounts)\n{\n\tif (GetCombinedItemCount(PlayerInventory, StorageInventory,\n\t\tRequiredItem.Key) < RequiredItem.Value)\n\t{\n\t\treturn false;\n\t}\n}\nreturn true;"
-     }
+     },
+     "summary": "재료가 가방과 창고에 나뉘어 있어도 바로 제작"
     },
     {
      "id": "storage-move",
@@ -1159,7 +1198,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "FTStorageSubsystem.cpp",
       "source": "if (SourceInventory->GetItemQuantity(ItemID) < Count)\n{\n\treturn false;\n}\nif (!AddStorageItem(StorageInventory, ItemID, Count))\n{\n\treturn false;\n}\n\n// 창고 추가 후 플레이어 제거가 실패하면, 방금 추가한 창고 아이템을 되돌린다.\nif (!SourceInventory->RemoveItem(ItemID, Count))\n{\n\tRemoveStorageItem(StorageInventory, ItemID, Count);\n\treturn false;\n}\nreturn true;"
-     }
+     },
+     "summary": "옮기다 실패해도 아이템이 복사되거나 사라지지 않는 창고"
     },
     {
      "id": "icon-tool",
@@ -1181,7 +1221,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "FTItemIconEditorLibrary.cpp",
       "source": "USceneCaptureComponent2D* CaptureComponent =\n\tNewObject<USceneCaptureComponent2D>(PreviewActor, TEXT(\"IconPreviewCapture\"));\nPreviewActor->AddInstanceComponent(CaptureComponent);\nCaptureComponent->TextureTarget = RenderTarget;\nCaptureComponent->CaptureSource = SCS_FinalColorLDR;\n// 구도는 아이템 DataAsset의 값으로 조절한다\nCaptureComponent->FOVAngle = FMath::Clamp(ItemDataAsset->ItemData.IconFOV, 5.0f, 170.0f);\nCaptureComponent->bCaptureEveryFrame = false;\nCaptureComponent->SetWorldLocation(CameraLocation);\nCaptureComponent->SetWorldRotation(CameraRotation);\nCaptureComponent->RegisterComponent();\nCaptureComponent->CaptureScene();\n...\n// 메시만 다시 촬영해 투명 배경용 마스크를 만든다\nCaptureComponent->TextureTarget = MaskRenderTarget;\nCaptureComponent->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;\nCaptureComponent->ShowOnlyComponent(MeshComponent);\nCaptureComponent->CaptureScene();"
-     }
+     },
+     "summary": "아이템을 지정하면 투명 배경 아이콘을 찍어 연결하는 에디터 도구"
     }
    ],
    "learnings": [
@@ -1223,7 +1264,12 @@ window.PORTFOLIO = {
       ]
      }
     ]
-   }
+   },
+   "homeRoles": [
+    "거점 터미널·상점·창고·제작 화면과 규칙",
+    "게임 이벤트 기반 의뢰 진행과 저장",
+    "아이템 아이콘 자동 생성 에디터 도구"
+   ]
   },
   {
    "id": "kc",
@@ -1478,7 +1524,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "KCPlayerCharacter.cpp",
       "source": "void AKCPlayerCharacter::ServerSetFacingYaw_Implementation(const float FacingYaw)\n{\n\tif (!IsValidFacingYaw(FacingYaw)) return;   // NaN·Inf·범위 밖 거부\n\n\tconst double Now = GetWorld()->GetTimeSeconds();\n\tconst double Elapsed = Now - LastServerFacingUpdateTimeSeconds;\n\tif (Elapsed >= MinimumServerFacingUpdateInterval)   // 1/60초\n\t{\n\t\tApplyAcceptedServerFacingYaw(FacingYaw, Now);\n\t\treturn;\n\t}\n\t// 같은 서버 틱에 몰린 RPC는 최신 방향 하나만 다음 슬롯에 적용\n\tPendingServerFacingYaw = FacingYaw;\n\tbHasPendingServerFacingYaw = true;\n\t...\n}"
-     }
+     },
+     "summary": "피하면서 겨누는 조작, 회전값은 서버가 범위와 빈도를 검증"
     },
     {
      "id": "interaction",
@@ -1493,7 +1540,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "KCPlayerInteractionComponent.cpp",
       "source": "void UKCPlayerInteractionComponent::ServerTryInteract_Implementation(AActor* TargetActor)\n{\n\t// 클라이언트가 고른 대상을 서버 기준으로 다시 확인한다\n\tif (!FindInteractionComponent(TargetActor, bRequireLineOfSight))\n\t{\n\t\treturn;\n\t}\n\tIKCInteractableInterface::Execute_Interact(TargetActor, GetOwner());\n}\n\n// FindInteractionComponent: 태그·시야를 통과한 컴포넌트 중 가장 가까운 것\nfor (UPrimitiveComponent* Candidate : OverlappingTargetComponents)\n{\n\tif (!Candidate || Candidate->GetOwner() != TargetActor\n\t\t|| !IsValidInteractionComponent(Candidate, bCheckLineOfSight))\n\t{\n\t\tcontinue;\n\t}\n\tconst float DistanceSquared = FVector::DistSquared2D(\n\t\tGetOwner()->GetActorLocation(), Candidate->Bounds.Origin);\n\t...\n}"
-     }
+     },
+     "summary": "겹쳐 놓인 물건 중 앞의 것을 집고, 서버가 거리와 시야를 재확인"
     },
     {
      "id": "dash-camera",
@@ -1508,7 +1556,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "KCPlayerCharacter.cpp",
       "source": "// 마우스가 중앙 데드존을 벗어난 만큼만, 최대 거리까지 카메라를 먼저 보낸다\nif (CursorDistance > CameraLookAheadDeadZone &&\n\tCameraLookAheadStrength > 0.0f &&\n\tCameraLookAheadMaxDistance > 0.0f)\n{\n\tconst float LookAheadDistance = FMath::Min(\n\t\t(CursorDistance - CameraLookAheadDeadZone) * CameraLookAheadStrength,\n\t\tCameraLookAheadMaxDistance);\n\tDesiredOffset = FlatOffset.GetSafeNormal2D() * LookAheadDistance;\n}\nCurrentCameraLookAheadOffset = FMath::VInterpTo(\n\tCurrentCameraLookAheadOffset, DesiredOffset,\n\tDeltaSeconds, CameraLookAheadInterpSpeed);"
-     }
+     },
+     "summary": "스태미나를 쓰는 대시와, 겨눈 쪽을 먼저 보여 주는 카메라"
     },
     {
      "id": "runtime-paint",
@@ -1529,7 +1578,8 @@ window.PORTFOLIO = {
        "label": "커스터마이징 시연 영상 (YouTube)",
        "url": "https://www.youtube.com/watch?v=wCSa-LrKmb4"
       }
-     ]
+     ],
+     "summary": "로비에서 눈·앞치마·모자에 직접 그리는 커스터마이징"
     },
     {
      "id": "save-version",
@@ -1540,7 +1590,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "KCCustomizationSaveSubsystem.cpp",
       "source": "bool IsCurrentSaveData(const UKCCustomizationSaveGame* SaveData)\n{\n\treturn SaveData &&\n\t\tSaveData->SaveVersion == UKCCustomizationSaveGame::CurrentSaveVersion &&\n\t\tSaveData->TargetSchemaVersion ==\n\t\t\tUKCCustomizationSaveGame::CurrentTargetSchemaVersion;\n}\n\nbool IsObsoleteSaveData(const UKCCustomizationSaveGame* SaveData)\n{\n\treturn SaveData &&\n\t\tSaveData->SaveVersion < UKCCustomizationSaveGame::CurrentSaveVersion &&\n\t\tSaveData->TargetSchemaVersion <\n\t\t\tUKCCustomizationSaveGame::CurrentTargetSchemaVersion;\n}"
-     }
+     },
+     "summary": "해상도를 512에서 256으로 낮추면서 옛 저장 데이터와 섞이지 않게"
     },
     {
      "id": "chunk-sync",
@@ -1555,7 +1606,8 @@ window.PORTFOLIO = {
      "code": {
       "file": "KCCustomizationNetworkComponent.cpp",
       "source": "void UKCCustomizationNetworkComponent::ServerUploadCustomizationChunk_Implementation(\n\tconst int32 UploadId, const int32 ChunkIndex, const TArray<uint8>& ChunkBytes)\n{\n\tif (ActiveCustomizationUpload.UploadId != UploadId ||\n\t\tActiveCustomizationUpload.NextChunkIndex != ChunkIndex ||\n\t\tChunkBytes.IsEmpty() ||\n\t\tChunkBytes.Num() > KCCustomizationNetwork::ChunkSizeBytes ||\n\t\tActiveCustomizationUpload.Bytes.Num() + ChunkBytes.Num() >\n\t\t\tActiveCustomizationUpload.ExpectedBytes)\n\t{\n\t\tActiveCustomizationUpload.Reset();\n\t\tClientFinishCustomizationUpload(UploadId, false);\n\t\treturn;\n\t}\n\tActiveCustomizationUpload.Bytes.Append(ChunkBytes);\n\t++ActiveCustomizationUpload.NextChunkIndex;\n\tClientRequestCustomizationUploadChunk(   // 다음 조각 요청(ACK)\n\t\tUploadId, ActiveCustomizationUpload.NextChunkIndex);\n}"
-     }
+     },
+     "summary": "6명이 서로의 그림을 버퍼 초과 없이 주고받는 동기화"
     }
    ],
    "troubleshooting": [
@@ -1651,7 +1703,12 @@ window.PORTFOLIO = {
       ]
      }
     ]
-   }
+   },
+   "homeRoles": [
+    "팀장, 플레이어 조작과 서버 입력 검증",
+    "직접 그리는 캐릭터 커스터마이징",
+    "외형 멀티플레이 동기화 최적화"
+   ]
   },
   {
    "id": "bastatia-furniture",
