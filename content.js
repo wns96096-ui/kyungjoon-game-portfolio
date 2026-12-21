@@ -317,8 +317,9 @@ window.PORTFOLIO = {
    "env": "Unreal Engine 5.8 · C++ · UMG(MVVM)",
    "roles": [
     "팀장·PM, 개발 중반까지 전체 기획",
-    "정거장·인벤토리·상점·의뢰 등 게임 UI 전반",
-    "레이드 HUD 개발과 갱신 비용 최적화",
+    "정거장·인벤토리·상점·제작·연구·의뢰 등 게임 UI 전반",
+    "레이드 HUD·지도·결과 화면과 갱신 비용 최적화",
+    "의뢰 판정, 인벤토리 명령, 전리품 배치 규칙",
     "튜토리얼·메인 메뉴와 패키징 빌드 마감"
    ],
    "stats": [
@@ -341,81 +342,150 @@ window.PORTFOLIO = {
     "title": "구조와 담당 범위",
     "notes": [
      {
-      "title": "화면과 상태를 나누기",
-      "problem": "인벤토리 화면이 배치·입력·서버 요청을 모두 맡았습니다.",
-      "solution": "상태와 요청은 뷰모델로, 위젯은 그리기만 합니다."
+      "title": "화면과 상태 분리",
+      "problem": "인벤토리 화면 하나가 배치·입력·서버 요청과 응답 대기까지 맡아, 배치를 고치면 요청 처리까지 흔들렸습니다.",
+      "solution": "UPDInventoryViewModel이 표시 자료와 요청을 맡고, 위젯 블루프린트는 그리기만 하도록 나눴습니다."
+     },
+     {
+      "title": "판정은 한 곳에서",
+      "problem": "의뢰 완료 여부를 상인 화면·지도·알림·서버 제출이 각자 계산해 화면마다 결과가 달랐습니다.",
+      "solution": "PDQuestEvaluation 하나가 목표별 현재량과 제출 가능 여부를 만들고, 서버와 모든 화면이 같은 결과를 읽습니다."
      },
      {
       "title": "바뀐 값만 갱신",
-      "problem": "HUD가 매 프레임 같은 값을 다시 적용했습니다.",
-      "solution": "참조를 캐싱하고 값이 달라질 때만 반영합니다."
+      "problem": "레이드 HUD가 값이 그대로여도 매 프레임 위젯을 이름으로 찾고 같은 값을 다시 적용했습니다.",
+      "solution": "위젯 참조를 한 번만 연결하고, 마지막 표시값과 다를 때만 반영합니다."
      },
      {
-      "title": "서버 확정 후 전환",
-      "problem": "준비·탈출 상태가 팀원 화면과 어긋났습니다.",
-      "solution": "서버가 확정한 상태를 받아 화면을 바꿉니다."
+      "title": "디자인은 위젯 블루프린트에",
+      "problem": "C++가 색과 크기를 덮어써 디자이너에서 고친 배치가 실행하면 되돌아갔습니다.",
+      "solution": "공용 테마(PDUITheme)는 역할별 색만 제공하고, 배치와 연출 수치는 WBP가 갖도록 적용 순서를 정리했습니다."
      }
     ],
     "nodes": [
      {
+      "id": "session",
+      "col": 1,
+      "row": 1,
+      "cls": "Core/Session · Profile",
+      "title": "세션 · 프로필",
+      "desc": "방 생성·참가, 저장 슬롯, 프로필 동기화",
+      "owner": "team"
+     },
+     {
+      "id": "ui",
+      "col": 2,
+      "row": 1,
       "cls": "UPDInventoryViewModel 외",
       "title": "UI · 뷰모델",
       "desc": "정거장 홈, 인벤토리, 상점·제작·연구·의뢰, 지도, 설정",
       "owner": "me"
      },
      {
+      "id": "inv",
+      "col": 3,
+      "row": 1,
+      "cls": "UPDInventoryComponent",
+      "title": "서버 인벤토리",
+      "desc": "아이템 명령 검증과 반영. 버리기·일괄 보관·의뢰 거래 경로를 맡음",
+      "owner": "part"
+     },
+     {
+      "id": "raid",
+      "col": 1,
+      "row": 2,
+      "cls": "APDRaidGameMode",
+      "title": "출격 · 탈출 흐름",
+      "desc": "목적지 동기화, 탈출 확정, 결과 정산과 정거장 귀환",
+      "owner": "part"
+     },
+     {
+      "id": "hud",
+      "col": 2,
+      "row": 2,
       "cls": "UPDRaidHUDWidget",
       "title": "레이드 HUD",
-      "desc": "무기·탄약, 조준점, 피격 방향, 아군·탈출 표시",
+      "desc": "무기·탄약, 조준점, 피격 방향, 아군·적 표식, 관전",
       "owner": "me"
      },
      {
-      "cls": "Core/Raid",
-      "title": "출격 · 탈출 흐름",
-      "desc": "목적지 동기화, 탈출 확정과 정거장 귀환",
+      "id": "quest",
+      "col": 3,
+      "row": 2,
+      "cls": "PDQuestEvaluation",
+      "title": "의뢰 판정",
+      "desc": "목표 진행, 제출 가능 여부, 보상 공간, 거절 사유",
       "owner": "me"
      },
      {
-      "cls": "Tutorial",
+      "id": "loot",
+      "col": 1,
+      "row": 3,
+      "cls": "UPDLootPlacementComponent",
+      "title": "전리품 배치",
+      "desc": "상자 후보 지점 추첨, 구역별 총량 분배",
+      "owner": "me"
+     },
+     {
+      "id": "tutorial",
+      "col": 2,
+      "row": 3,
+      "cls": "UPDTutorialSubsystem",
       "title": "튜토리얼",
-      "desc": "무전 대사, 자막·키 안내, 목표 마커, 전용 적",
+      "desc": "첫 실행 판정, 무전 대사 표, 자막·키 안내·목표 마커",
       "owner": "me"
      },
      {
-      "cls": "UPDServiceComponent",
-      "title": "NPC 서비스 · 의뢰 판정",
-      "desc": "상인 거래, 의뢰 진행과 처치 집계",
-      "owner": "part"
-     },
-     {
-      "cls": "Character",
-      "title": "캐릭터 · 이동",
-      "desc": "플레이어 캐릭터, 파쿠르, 상호작용",
-      "owner": "part"
-     },
-     {
-      "cls": "AbilitySystem",
-      "title": "전투 · GAS",
-      "desc": "사격, 어빌리티, 능력치, 타기팅",
+      "id": "combat",
+      "col": 3,
+      "row": 3,
+      "cls": "Character · AbilitySystem · AI",
+      "title": "캐릭터 · 전투 · AI",
+      "desc": "이동·사격·어빌리티, 경비대·좀비·보스 행동",
       "owner": "team"
+     }
+    ],
+    "edges": [
+     {
+      "from": "session",
+      "to": "ui",
+      "label": "프로필 · 방 정보"
      },
      {
-      "cls": "Inventory / Item",
-      "title": "아이템 · 인벤토리 규칙",
-      "desc": "서버 인벤토리 명령, 아이템 데이터",
-      "owner": "team"
+      "from": "ui",
+      "to": "inv",
+      "label": "이동 요청 · 결과",
+      "both": true
      },
      {
-      "cls": "AI",
-      "title": "AI · 보스",
-      "desc": "경비대, 좀비, 보스 행동",
-      "owner": "team"
+      "from": "inv",
+      "to": "quest",
+      "label": "제출 · 보상 거래"
      },
      {
-      "cls": "Core/Session",
-      "title": "세션 · 프로필",
-      "desc": "방 생성·참가, 게임 흐름, 저장",
-      "owner": "team"
+      "from": "raid",
+      "to": "hud",
+      "label": "탈출 · 결과 상태"
+     },
+     {
+      "from": "quest",
+      "to": "hud",
+      "label": "목표 · 알림"
+     },
+     {
+      "from": "raid",
+      "to": "loot",
+      "label": "레이드 시작 시 배치"
+     },
+     {
+      "from": "tutorial",
+      "to": "hud",
+      "label": "자막 · 키 안내"
+     },
+     {
+      "from": "combat",
+      "to": "quest",
+      "label": "처치 이벤트"
      }
     ]
    },
@@ -423,27 +493,38 @@ window.PORTFOLIO = {
     {
      "id": "inventory-mvvm",
      "title": "인벤토리의 상태와 요청을 뷰모델로 분리",
-     "goal": "화면 하나가 배치·입력·서버 요청을 모두 맡아 배치만 고쳐도 요청 처리가 흔들렸습니다. 화면을 계속 바꿔도 요청 흐름은 안전하게 유지하는 것이 목표였습니다.",
-     "design": "UPDInventoryViewModel이 표시 자료와 이동 요청을 맡습니다. 요청마다 ID를 붙여, 리슨 서버처럼 응답이 먼저 와도 현재 요청만 처리합니다.",
-     "result": "이후 11개 화면을 개편하는 동안 배치를 바꿔도 서버 요청 흐름은 그대로 유지됐습니다.",
-     "image": {
-      "src": "assets/pado-inventory-direct-sale.webp",
-      "alt": "정거장 인벤토리에서 판매 수량과 금액을 확인하는 창"
-     },
+     "goal": "인벤토리 화면 하나가 배치, 입력, 서버 요청과 응답 대기까지 맡고 있어 배치만 고쳐도 요청 처리가 흔들렸습니다. UI 담당을 넘겨받은 뒤 화면을 계속 바꿔야 했기 때문에, 화면을 고쳐도 요청 흐름은 안전하게 유지되는 구조가 필요했습니다.",
+     "design": "UPDInventoryViewModel이 표시 자료와 이동 요청을 맡고, 위젯은 뷰모델 값을 그리기만 합니다. 요청마다 ID를 붙여 대기 중에는 새 요청을 받지 않고, 리슨 서버 호스트처럼 SubmitCommand 도중에 응답이 먼저 와도 현재 요청의 결과만 처리합니다. 같은 구조를 NPC 가방·창고 패널에도 적용했습니다.",
+     "result": "이후 11개 화면을 개편하는 동안 배치와 스타일을 여러 번 바꿨지만 서버 요청 흐름은 그대로 유지됐습니다. 요청 실패 시 화면을 되돌리는 경로도 뷰모델 한 곳에서 처리합니다.",
      "code": {
       "file": "PDInventoryViewModel.cpp",
       "source": "bool UPDInventoryViewModel::Submit(const FPDInventoryCommand& Command)\n{\n\tif (IsRequestPending())\n\t{\n\t\tShowStatus(PDInventoryUI::GetText(TEXT(\"Status.Pending\")));\n\t\treturn false;\n\t}\n\tSynchronousResults.Reset();\n\tint32 RequestId;\n\t{\n\t\tTGuardValue<bool> Submitting(bSubmitting, true);\n\t\tRequestId = Commands->SubmitCommand(Command);\n\t}\n\tPendingRequestId = RequestId;\n\t// 리슨 서버 호스트는 SubmitCommand 도중 응답할 수 있다.\n\t// 반환된 ID를 먼저 저장한 뒤 쌓인 응답을 처리한다.\n\tconst auto Completed = MoveTemp(SynchronousResults);\n\tfor (const auto& Result : Completed) HandleCommandCompleted(Result);\n\tPublishPending();\n\treturn true;\n}"
      }
     },
     {
+     "id": "inventory-commands",
+     "title": "보관함이 달라도 같은 계획·검증·반영 경로로",
+     "goal": "가방·장비·창고·상자·시체마다 버리기, 나누기, 장착 처리가 따로 구현되어 있어, 공간이 모자랄 때 일부만 옮겨지거나 물건이 사라질 수 있었습니다. 어느 보관함에서 실행해도 전부 되거나 전부 안 되게 만드는 것이 목표였습니다.",
+     "design": "서버가 현재 상태의 사본(Plan)에 먼저 적용해 보고, 장비 안의 수납품과 넘친 물건까지 모두 들어갈 때만 인벤토리와 휴지통을 함께 반영(Commit)합니다. 요청에 담긴 기대 아이템 ID·수량이 다르면 오래된 요청으로 거절합니다. 의뢰 제출은 가방 → 창고 → 안전 주머니 순으로 소모하고, 보상 공간 미리보기와 실제 반영이 같은 계획을 씁니다.",
+     "result": "공간 부족·오래된 요청·닫힌 보관함에서는 아무것도 바뀌지 않고 사유만 화면에 돌아옵니다. 정거장 버리기와 인벤토리 서버 회귀 검사 170개가 통과했습니다.",
+     "image": {
+      "src": "assets/pado-inventory-direct-sale.webp",
+      "alt": "창고와 장비·가방 두 패널로 나뉜 인벤토리 화면"
+     },
+     "code": {
+      "file": "PDInventoryDiscard.cpp",
+      "source": "// 요청이 본 아이템과 지금 아이템이 다르면 오래된 요청으로 거절\nif (!Source || Source->InstanceId != Command.ExpectedSourceId\n\t|| Source->Quantity != Command.ExpectedSourceQuantity)\n{\n\tResult.Status = EPDInventoryCommandStatus::Stale;\n\treturn Result;\n}\n\nFPDInventoryReplicatedState Plan = State;          // 사본에 먼저 적용\nResult.ContainerResult = From.TryRemove(Command.SourceSlot, Quantity, Removed);\n...\nResult.ContainerResult =\n\tPlanStationTrashItems(Discarded, Trash, TrashPlan, Command.TargetSlot);\nif (Result.ContainerResult != EPDItemContainerResult::Success)\n{\n\tResult.Status = EPDInventoryCommandStatus::StationTrashFull;\n\treturn Result;                                  // 아무것도 바뀌지 않음\n}\n// 전부 들어갈 때만 인벤토리와 휴지통을 함께 반영\nCommitState(MoveTemp(Plan), [&] { Trash->ServerCommitContainer(MoveTemp(TrashPlan)); });"
+     }
+    },
+    {
      "id": "raid-hud",
      "title": "레이드 HUD는 바뀐 값만 화면에 반영",
-     "goal": "HUD가 값이 그대로여도 매 프레임 위젯을 이름으로 찾고 같은 내용을 다시 적용해, 불필요한 갱신 비용이 쌓였습니다. 값이 바뀐 순간에만 화면을 갱신하는 것이 목표였습니다.",
-     "design": "위젯 참조를 한 번만 연결하고, 마지막 표시값과 다를 때만 적용합니다. 전리품 안내 탐색은 초당 30회로 제한했습니다.",
-     "result": "무기·탄약·탈출 표시 갱신 CPU 시간 중앙값이 71.2~76.2% 줄었습니다.",
+     "goal": "레이드 HUD가 값이 그대로여도 매 프레임 위젯을 이름으로 찾고 같은 텍스트·이미지를 다시 적용해, 전투 중 불필요한 갱신 비용이 쌓였습니다. 값이 바뀐 순간에만 화면을 갱신하는 것이 목표였습니다.",
+     "design": "HUD를 편집 가능한 UMG 위젯으로 옮긴 뒤, 위젯 참조를 생성 시 한 번만 연결하고 마지막 표시값과 다를 때만 적용하도록 바꿨습니다. 전리품 안내 탐색은 초당 30회로 제한하고, 피격 방향 표시는 그리기 비용을 줄였습니다. 같은 HUD에 무기별 동적 조준점, 피격 방향, 기절한 아군의 방위·거리, 시야 안 적 표식을 더했습니다.",
+     "result": "무기·탄약·탈출 표시 갱신 CPU 시간 중앙값이 71.2~76.2% 줄었습니다. 같은 장면을 변경 전후로 계측해 비교했습니다.",
      "image": {
-      "src": "assets/pado-loot-prompt.webp",
-      "alt": "바닥의 상자에 가까이 가자 E 열기 안내가 뜬 레이드 화면"
+      "src": "assets/pado-hud-hit.webp",
+      "alt": "레이드 HUD에 피격 방향과 무기·탄약 표시가 보이는 화면"
      },
      "code": {
       "file": "PDRaidHUDEquipment.cpp",
@@ -453,38 +534,81 @@ window.PORTFOLIO = {
     {
      "id": "station-flow",
      "title": "정거장 홈에서 정비와 출격을 한 화면에",
-     "goal": "제작은 대장장이에게, 출격은 출격문까지 걸어가야 했고 팀원의 준비 상태도 보이지 않았습니다. 정비부터 출격까지 한 화면에서 끝내는 것이 목표였습니다.",
-     "design": "정거장을 메뉴형 홈으로 바꿔 상인·의뢰·목적지·팀원 준비 상태를 한 화면에 모았습니다. 방장이 고른 목적지는 모두에게 같이 보입니다.",
-     "result": "같은 화면에서 정비하고 출격하며, 탈출은 서버가 확정한 뒤 정거장으로 돌아옵니다.",
+     "goal": "제작하려면 대장장이에게, 출격하려면 출격문까지 걸어가야 했고 팀원의 준비 상태도 알기 어려웠습니다. 정비부터 출격까지 한 화면에서 끝내는 것이 목표였습니다.",
+     "design": "정거장을 메뉴형 홈으로 바꿔 상인·의뢰·목적지·원정대 준비 상태를 한 화면에 모았습니다. 메뉴로 NPC 서비스에 들어갈 때도 서버가 접근 가능 여부를 검증하고, 방장이 고른 목적지와 각자의 준비 상태는 서버 확정값을 받아 모든 참가자에게 같이 보입니다.",
+     "result": "같은 화면에서 정비하고 출격합니다. 탈출은 서버가 확정한 뒤 결과 화면을 거쳐 정거장으로 돌아오며, 목적지 선택과 준비 동기화는 회귀 검사로 확인합니다.",
      "image": {
       "src": "assets/pado-station-after.webp",
       "alt": "원형 게이트 왼쪽에 의뢰, 오른쪽에 팀원 준비 상태와 목적지, 준비 버튼이 있는 정거장 홈"
      }
     },
     {
+     "id": "quest-eval",
+     "title": "서버 제출과 모든 화면이 같은 의뢰 판정을 읽도록",
+     "goal": "의뢰를 낼 수 있는지를 상인 버튼, NPC 이름표, 지도, 저널, 진행 알림, 서버 제출이 각자 계산했습니다. 화면에는 완료 가능으로 보이는데 서버가 거절하는 일이 생겨, 판정을 하나로 모아야 했습니다.",
+     "design": "PDQuestEvaluation이 의뢰 하나의 목표별 현재량·요구량, 제출 가능 여부, 보상 공간, 불가 사유를 한 결과로 만듭니다. 서버 제출은 같은 판정에서 만든 거래를 그대로 반영하고, 거절 사유(QuestBlockReason)는 소유 클라이언트에 전달합니다. 보스 처치는 마지막 한 발과 상관없이 같은 레이드 파티 전원에게 인정되게 했습니다.",
+     "result": "상인·지도·저널·알림이 같은 목표 배열을 읽어 화면마다 진행도가 어긋나지 않습니다. 공통 판정 도입 뒤 통합 회귀 검사 411개가 통과했습니다.",
+     "image": {
+      "src": "assets/pado-station-after.webp",
+      "alt": "정거장 홈에 진행 중인 의뢰와 목적지, 원정대 준비 상태가 함께 보이는 화면"
+     },
+     "code": {
+      "file": "PDQuestEvaluation.h",
+      "source": "/** 값 스냅샷만 담는다. UI, 저장, RPC, 인벤토리 포인터는 갖지 않는다. */\nstruct FPDQuestGoalProgress\n{\n\tFName Id;\n\tint32 Current = 0;\n\tint32 Required = 0;\n\tbool bKnown = false;\n\tbool bMet = false;\n};\n\nstruct FPDQuestEvaluation\n{\n\tbool bAccepted = false;\n\tbool bCompleted = false;\n\tbool bGoalsMet = false;\n\tbool bReadyToSubmit = false;   // 조건과 보상 공간이 모두 맞음\n\tbool bCanSubmit = false;       // 지금 열린 상인까지 고려\n\tEPDQuestBlockReason Reason = EPDQuestBlockReason::UnknownQuest;\n\tTArray<FPDQuestGoalProgress> Goals;        // 상인·지도·알림이 같은 배열을 읽음\n\tFPDInventoryServiceTransaction Submission; // 서버 제출이 그대로 반영\n};"
+     }
+    },
+    {
+     "id": "ui-theme",
+     "title": "공용 테마와 위젯 블루프린트가 주인인 디자인",
+     "goal": "화면마다 색이 하드코딩되어 있고 C++가 크기와 연출 수치를 덮어써, 디자이너에서 고친 화면이 실행하면 되돌아갔습니다. 11개 화면을 한 사람이 빠르게 고치려면 디자인을 한 곳에서 바꿀 수 있어야 했습니다.",
+     "design": "PDUITheme에 역할별 팔레트(기본 버튼, 밝은 면·어두운 면, 선택 테두리, HUD 슬롯)를 두고 PDButtonBase와 CommonUI 스타일이 이를 읽게 했습니다. 배치·화면 배율·연출 수치는 위젯 블루프린트가 갖고, 코드는 지정이 없을 때만 공용 값을 씁니다. 진행 바(UPDProgressBar)와 키 안내(UPDKeyHintWidget)는 공용 부품으로 만들었습니다.",
+     "result": "강조색을 줄인 무채색 테마로 바꿀 때 화면별 수정 없이 팔레트만 고쳤습니다. 호버 크기, 저해상도 메뉴, 공용 슬롯 색 연결은 UI 회귀 검사로 확인합니다.",
+     "images": [
+      {
+       "src": "assets/pado-shop-after.webp",
+       "alt": "무채색 테마가 적용된 상점 구매 화면"
+      },
+      {
+       "src": "assets/pado-craft-after.webp",
+       "alt": "같은 테마와 슬롯 부품을 쓰는 제작 화면"
+      }
+     ]
+    },
+    {
+     "id": "loot-points",
+     "title": "레이드마다 달라지는 상자 위치와 지켜지는 총량",
+     "goal": "상자가 고정 위치에 놓여 두 번째 판부터는 동선이 같아졌습니다. 위치와 내용물은 매번 달라지되, 지역 전체에 풀리는 물자 총량은 기획한 값에서 벗어나지 않게 해야 했습니다.",
+     "design": "레벨에 후보 지점 300여 개를 두고 인원별 개수(1~4인 110/140/170/200개)만큼 추첨합니다. 보장 지점을 먼저 넣고, 나머지는 섞은 뒤 최소 간격(4m)을 지키며 고릅니다. 내용물은 구역 총량을 무작위 묶음으로 나누고, 탄약은 탄창 용량의 배수로만 나눕니다. 지형과 겹치면 3~22cm 비켜 놓고 안 되면 예비 지점으로 바꿉니다.",
+     "result": "바스타티아 1인 플레이에서 110개가 모두 생성됐고(12개 비켜 놓음, 막힌 3곳은 지점 교체), 1~4인 × 시드 32개 검사에서 재료 총량이 보존됐습니다.",
+     "image": {
+      "src": "assets/pado-loot-prompt.webp",
+      "alt": "레이드 중 전리품 위치 표시와 상호작용 안내가 보이는 화면"
+     },
+     "code": {
+      "file": "PDRaidLootDefinition.cpp",
+      "source": "for (int32 I = 0; I < Locations.Num(); ++I)\n{\n\t// 보장 지점은 먼저 넣는다\n\tif (Guaranteed.IsValidIndex(I) && Guaranteed[I])\n\t{\n\t\tif (OutIndices.Num() < Count) OutIndices.Add(I);\n\t}\n\telse Rest.Add(I);\n}\nfor (int32 I = Rest.Num() - 1; I > 0; --I) Rest.Swap(I, Random.RandRange(0, I));\n\nconst double MinSq = FMath::Square(FMath::Max(0.0, MinSpacingCm));\nTArray<int32> Skipped;\nfor (const int32 Index : Rest)\n{\n\tif (OutIndices.Num() >= Count) break;\n\tconst bool bCrowded = MinSq > 0.0 && OutIndices.ContainsByPredicate(\n\t\t[&](const int32 Taken)\n\t\t{\n\t\t\treturn FVector::DistSquared(Locations[Taken], Locations[Index]) < MinSq;\n\t\t});\n\tif (bCrowded) Skipped.Add(Index); else OutIndices.Add(Index);\n}\n// 지점이 모자라면 간격 조건을 풀어 채운다\nfor (const int32 Index : Skipped)\n{\n\tif (OutIndices.Num() >= Count) break;\n\tOutIndices.Add(Index);\n}"
+     }
+    },
+    {
      "id": "finishing",
-     "title": "첫 실행부터 레이드까지 끊기지 않게 마감",
-     "goal": "처음 실행한 사람이 조작을 배우고 정거장을 거쳐 레이드까지 막힘없이 가는 것이 목표였습니다.",
-     "design": "튜토리얼에 오퍼레이터 무전 자막·키 안내·목표 마커를 넣고, 메인 메뉴 배경을 정거장 3D 장면으로 바꿨습니다. HUD에는 피격 방향과 적 표식을 더했습니다.",
-     "result": "패키징 빌드에서 맵이 빠지던 문제까지 고쳐, 첫 실행부터 레이드까지 빌드에서 이어집니다.",
+     "title": "첫 실행부터 레이드까지 이어지는 튜토리얼과 메인 메뉴",
+     "goal": "처음 실행한 사람이 설명 없이 조작을 배우고, 정거장을 거쳐 레이드까지 막힘없이 가야 했습니다. 대사와 음성은 마감 직전까지 바뀌기 때문에 레벨을 건드리지 않고 고칠 수 있어야 했습니다.",
+     "design": "UPDTutorialSubsystem이 PC 설정에 완료 기록을 두고 첫 실행에만 튜토리얼 맵으로 보냅니다. 무전 대사는 DataTable 행(자막·음성·키 안내·다음 줄 조건)으로 관리하고 트리거는 대사 ID만 가집니다. 키 안내는 플레이어가 재설정한 키를 그대로 보여 주고, 창 열기·퀵슬롯 등록·아이템 사용 같은 조건이 채워지면 다음 줄로 넘어갑니다. 메인 메뉴 배경은 정거장 3D 장면으로 바꿨습니다.",
+     "result": "패키징 빌드에서 튜토리얼 → 메인 메뉴 → 정거장 → 레이드가 이어집니다. 첫 실행 판정은 조건별 자동 검사로 확인하고, ESC 메뉴의 건너뛰기와 쓰러졌을 때 처음부터 다시 시작하는 흐름을 넣었습니다.",
      "images": [
       {
        "src": "assets/pado-tutorial.webp",
-       "alt": "튜토리얼에서 오퍼레이터 무전 자막과 걷기·앉기 키 안내가 함께 보이는 화면"
+       "alt": "튜토리얼에서 오퍼레이터 무전 자막과 키 안내, 목표 마커가 보이는 화면"
       },
       {
        "src": "assets/pado-main-menu.webp",
-       "alt": "정거장의 원형 게이트를 배경으로 한 PATHFINDER 메인 메뉴"
-      },
-      {
-       "src": "assets/pado-hud-hit.webp",
-       "alt": "피격 순간 화면 가장자리가 붉어지고 조준점 근처에 피격 방향이 표시된 레이드 HUD"
-      },
-      {
-       "src": "assets/pado-hud-enemy.webp",
-       "alt": "시야 안의 적 위에 주황색 표식이 뜬 레이드 전투 화면"
+       "alt": "정거장 3D 장면을 배경으로 한 메인 메뉴"
       }
-     ]
+     ],
+     "code": {
+      "file": "PDTutorialLine.h",
+      "source": "/** 이 줄을 언제 끝내고 다음 줄로 넘어가는가. */\nenum class EPDTutorialLineAdvance : uint8\n{\n\tTimed,             // 자막 시간이 지나면\n\tWindowOpened,      // 창(가방 등)이 열리면\n\tQuickslotAssigned, // 아이템이 퀵슬롯에 등록되면\n\tWindowClosed,      // 열린 창이 모두 닫히면\n\tItemUsed           // 아이템 수가 줄면(사용하면)\n};\n\n/**\n * 무전 대사 한 줄이다. 자막과 음성, 함께 띄울 키 안내를 묶는다.\n * 대사 DataTable의 행이며 행 이름이 대본 id(T01, T10a 등)다.\n * 트리거는 id만 가지므로 대본·음성을 바꿀 때 레벨을 건드리지 않는다.\n */"
+     }
     }
    ],
    "planning": {
@@ -515,10 +639,10 @@ window.PORTFOLIO = {
      "title": "레이드 HUD의 반복 갱신 비용",
      "metric": "71.2~76.2%",
      "metricLabel": "대상 HUD 갱신 CPU 시간 중앙값 감소",
-     "problem": "값이 그대로여도 HUD가 매 프레임 위젯을 찾고 표시값을 다시 만들었습니다.",
-     "cause": "구간별로 재 보니 같은 값을 반복 적용하는 비용이 대부분이었습니다.",
-     "fix": "위젯 참조를 재사용하고 값이 달라질 때만 갱신합니다.",
-     "result": "대상 구간 CPU 시간 중앙값 71.2~76.2%, HUD 전체 36~40% 감소.",
+     "problem": "교전 중 HUD가 값이 그대로여도 매 프레임 위젯을 이름으로 찾고, 같은 텍스트와 이미지를 다시 적용했습니다.",
+     "cause": "갱신 구간별로 CPU 시간을 재 보니, 값 계산보다 같은 값을 위젯에 반복 적용하는 비용이 대부분이었습니다.",
+     "fix": "위젯 참조를 한 번만 연결해 재사용하고, 마지막 표시값과 다를 때만 SetText·SetVisibility를 호출하도록 바꿨습니다.",
+     "result": "무기·탄약·탈출 표시 구간의 CPU 시간 중앙값이 71.2~76.2%, HUD 전체로는 36~40% 줄었습니다.",
      "details": {
       "conditions": "2026.11.19 · 로컬 1인 레이드 PIE · Win64 DebugGame. 준비 180프레임 후 상황별 300프레임을 기록했습니다.",
       "caption": "프레임당 대상 CPU 시간 · µs · 변경 전 → 후",
@@ -566,8 +690,8 @@ window.PORTFOLIO = {
      "metric": "1.7~3.5초 → 0",
      "metricLabel": "처치 순간 멈춤",
      "problem": "적을 처치하는 순간마다 게임이 1.7~3.5초 멈췄습니다.",
-     "cause": "의뢰 처치 판정이 대상 블루프린트를 LoadSynchronous()로 동기 로드했습니다.",
-     "fix": "이미 로드된 클래스만 확인하는 Get()으로 바꿨습니다. 메모리에 없는 클래스는 살아 있는 적일 수 없습니다.",
+     "cause": "의뢰의 처치 목표 판정이 처치마다 대상 블루프린트 클래스를 LoadSynchronous()로 동기 로드했습니다.",
+     "fix": "이미 메모리에 있는 클래스만 확인하는 Get()으로 바꿨습니다. 메모리에 없는 클래스는 맵에 살아 있는 적일 수 없으므로 판정 결과는 같습니다.",
      "result": "판정 결과는 같고, 처치 순간 멈춤이 사라졌습니다.",
      "code": {
       "file": "PDServiceQuestObjectives.cpp",
@@ -575,25 +699,117 @@ window.PORTFOLIO = {
      }
     },
     {
+     "id": "profile-save",
+     "title": "적을 처치할 때마다 프로필 전체를 저장",
+     "metric": "40회 → 1회",
+     "metricLabel": "처치 40회 기준 프로필 저장 횟수(자동 검사)",
+     "problem": "연속 전투 중 화면 우측 상단의 저장 표시가 계속 떴고, 처치·방문마다 저장 RPC와 프로필 직렬화가 반복됐습니다.",
+     "cause": "의뢰 진행이 바뀔 때마다 컨트롤러가 0.5초 타이머로 개인 프로필 전체의 체크포인트를 만들었고, 처치 이력도 진행 변경에 포함됐습니다.",
+     "fix": "레이드 안에서는 진행을 서버 캐시에만 기록하고 자동 저장 타이머를 해제했습니다. 탈출·사망·나가기의 기존 체크포인트가 최신 진행을 함께 저장합니다.",
+     "result": "탈출·사망 각각 처치 40회를 넣은 검사에서 추가 저장은 0건, 결과 저장 1건에 진행 40회가 보존됐습니다. 실제 전투 프레임 시간은 따로 재지 않았습니다.",
+     "code": {
+      "file": "PDPlayerController.cpp",
+      "source": "+ if (GetWorld()->GetAuthGameMode<APDRaidGameMode>())\n+ {\n+ \t// 전투 중 진행은 서버 캐시에 둔다. 탈출·사망·나가기의 체크포인트가\n+ \t// 이미 함께 저장하므로, 처치 한 번이 프로필 전체를 직렬화하면 안 된다.\n+ \tbQuestProgressSavePending = false;\n+ \tGetWorldTimerManager().ClearTimer(QuestProgressSaveTimer);\n+ \treturn;\n+ }"
+     }
+    },
+    {
+     "id": "texture-memory",
+     "title": "작은 아이콘이 차지하던 텍스처 메모리",
+     "metric": "78 → 24 MiB",
+     "metricLabel": "대상 UI 텍스처 18개의 상주 메모리",
+     "problem": "정거장에서 텍스처 스트리밍 풀 초과 경고가 떴고, 화면에 작게 쓰는 아이콘이 큰 메모리를 차지하고 있었습니다.",
+     "cause": "아이템 아이콘과 지역 이미지가 비압축 상태로 원본 해상도 그대로 상주했습니다.",
+     "fix": "아이콘 14개와 지역 이미지 4개에 알파를 지원하는 BC7 압축을 적용하고, 무기가 아닌 아이콘은 최대 512px로 제한했습니다. 크게 보여 주는 무기 아이콘은 해상도를 유지했습니다.",
+     "result": "ListTextures 기준 같은 18개 에셋의 상주량이 79,936KiB에서 24,640KiB로 54MiB 줄었습니다. 1920×1080에서 렌더 결과를 비교해 화질 차이가 없는지 확인했습니다."
+    },
+    {
+     "id": "raid-result",
+     "title": "시체를 털리면 결과 화면에서 손실이 사라짐",
+     "problem": "쓰러진 뒤 다른 플레이어가 시체에서 장비를 가져가면, 레이드 결과의 잃은 물품 목록에 그 장비가 나오지 않았습니다.",
+     "cause": "손실을 결과 화면을 만드는 시점의 시체 소지품으로 계산해, 그 전에 옮겨 간 물건은 집계에서 빠졌습니다.",
+     "fix": "사망 직전의 인벤토리를 기록해 두고 그것을 기준으로 정산합니다. 같은 종류의 장비도 슬롯별 식별자와 장전 상태를 유지합니다.",
+     "result": "시체에서 옮겨 간 장비도 결과에 남습니다. 시체 결과와 종료 화면 자동 검사를 추가해 통과했습니다."
+    },
+    {
      "id": "package",
      "title": "패키징 빌드에서 튜토리얼·메인 메뉴 누락",
      "problem": "에디터에선 되던 튜토리얼과 메인 메뉴가 빌드에서 열리지 않았습니다.",
-     "cause": "쿠킹 대상 맵 설정이 무시되어 두 맵이 빌드에 빠졌습니다.",
-     "fix": "쿠킹 대상 맵을 바로잡고 빌드로 처음부터 다시 확인했습니다.",
+     "cause": "패키징 설정에서 쿠킹 대상 맵 목록이 무시되어, 직접 참조되지 않는 튜토리얼·메인 메뉴 맵이 빌드에서 빠졌습니다.",
+     "fix": "쿠킹 대상 맵 설정을 바로잡고, 의뢰 목표 레지스트리처럼 빌드에서만 빠지는 자료도 포함시켰습니다. 이후 패키징 빌드로 첫 실행부터 다시 확인했습니다.",
      "result": "튜토리얼 → 메인 메뉴 → 정거장 → 레이드가 빌드에서 이어집니다."
     }
    ],
    "learnings": [
-    "다시 만드는 시간보다 먼저 맞추는 시간이 쌉니다.",
-    "일정 문제는 사람보다 확인 구조의 문제로 봐야 합니다.",
-    "강조색을 줄이고, 처음 봐야 할 정보가 처음 보이게 합니다.",
-    "성능은 같은 조건의 숫자로 비교합니다."
+    "다시 만드는 시간보다 먼저 맞추는 시간이 쌉니다. 기획서는 작업자와 함께 읽었습니다.",
+    "같은 판정을 여러 곳에서 계산하면 반드시 어긋납니다. 판정은 한 곳에서 만들고 모두가 읽게 해야 합니다.",
+    "여러 보관함을 바꾸는 명령은 먼저 계획하고, 전부 가능할 때만 한 번에 반영해야 물건이 사라지지 않습니다.",
+    "성능은 느낌이 아니라 같은 조건의 숫자로 비교합니다. 재지 않은 것은 재지 않았다고 적습니다.",
+    "디자인 값의 주인이 코드와 에셋 둘이면 고친 것이 되돌아갑니다. 주인을 하나로 정해야 합니다.",
+    "에디터에서 되는 것과 빌드에서 되는 것은 다릅니다. 마감 전에는 패키징 빌드로 처음부터 확인합니다."
    ],
    "retrospective": "두 지역으로 마무리했습니다. 다음에는 직접 만들 수 있는 것, 외부 에셋으로 가능한 것, 이번 일정에 어려운 것을 초기에 나눠 끝까지 완성할 범위를 잡겠습니다.",
    "related": [
     "bastatia-furniture",
     "motion"
-   ]
+   ],
+   "more": {
+    "title": "그 밖에 맡은 작업",
+    "body": "팀 커밋의 절반 가까이를 맡으면서 UI 밖의 일도 함께 했습니다. 커밋 기록에서 확인되는 것만 추렸습니다.",
+    "groups": [
+     {
+      "title": "레이드 화면",
+      "items": [
+       "레이드 지도에 팀원 위치, 구역 이름, 의뢰 지점 표시",
+       "성공·사망 결과 카드와 귀환 물품 정산 화면",
+       "사망 뒤 관전 대상 전환과 조작 안내",
+       "무기별 동적 조준점, 숨 참기 게이지"
+      ]
+     },
+     {
+      "title": "의뢰 · 경제 데이터",
+      "items": [
+       "바스타티아·카르카스 의뢰 구성과 NPC별 순서",
+       "수락 시 아이템 지급, 레이드 설치 목표 지원",
+       "상점·제작 해금 조건과 판매가 등 경제 수치 조정",
+       "의뢰 상태를 바꾸는 개발용 콘솔 명령"
+      ]
+     },
+     {
+      "title": "레벨 · 배치",
+      "items": [
+       "정거장 터널과 NPC 구역 배치, 조명",
+       "두 지역의 탈출구·적·시작 보급 배치",
+       "반복 설비 인스턴싱으로 정거장 경량화",
+       "레이드 지도 촬영과 좌표 보정"
+      ]
+     },
+     {
+      "title": "설정 · 입력",
+      "items": [
+       "전체 화면 설정과 키 변경 화면",
+       "키 변경 입력을 소유 플레이어와 활성 창으로 제한",
+       "패키지 화면 비율 16:9 제한",
+       "촬영용 UI 전체 숨김 키"
+      ]
+     },
+     {
+      "title": "사운드 · 애니메이션",
+      "items": [
+       "UI 상황별 효과음 연결과 청음·조정용 에디터 도구",
+       "표면별 탄착음, 총성 감쇠 곡선",
+       "회복 주사·수류탄·소생 동작(영상 모션캡처 적용)"
+      ]
+     },
+     {
+      "title": "검증",
+      "items": [
+       "UI·인벤토리·의뢰·레이드 회귀 자동 검사 작성",
+       "에디터와 패키징 빌드에서 각각 확인",
+       "빌드에서만 나는 오류(Unity 빌드 충돌, 쿠킹 누락) 수정"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "ft",
@@ -674,141 +890,178 @@ window.PORTFOLIO = {
    "role": "거점 규칙 설계 · 데이터 연결 · 구현(AI 코딩 도구 활용)",
    "cardStory": "창고에 넣은 재료도 꺼내지 않고 제작과 의뢰에 쓸 수 있도록 거점의 규칙을 연결했습니다.",
    "number": "02",
-   "intro": "고양이가 마트에서 물건을 털어 오는 3인칭 익스트랙션 게임입니다. 거점의 제작·의뢰·상점·창고가 하나의 흐름으로 이어지게 만들었습니다.",
+   "intro": "검은 고양이가 마트에서 물건을 털고 보안요원을 피해 돌아오는 3인칭 익스트랙션 게임입니다. 플레이어는 거점에서 제작·의뢰·상점·창고로 다음 레이드를 준비합니다. 거점 기능 전체와 인벤토리 연동, 의뢰 시스템을 구현했습니다.",
    "cover": "assets/ft-shot-title.webp",
    "period": "2026.06 – 2026.07",
    "team": "6명 · 레벨 디자이너 1명, 개발 5명",
    "env": "Unreal Engine 5.7 · C++ · UMG(MVVM)",
    "roles": [
-    "거점 터미널·상점·중고거래·의뢰 UI",
+    "거점 터미널·상점·중고거래·의뢰 화면과 규칙",
     "창고·작업대와 인벤토리 연동, 아이템 이동",
+    "이벤트 기반 의뢰 진행, 후속 해금, 저장·복원",
     "DataTable·구글 시트 기반 제작·의뢰 데이터",
     "아이템 아이콘 자동 생성 에디터 도구"
    ],
    "stats": [
     {
-     "value": "가방 + 창고",
-     "label": "두 보관함 재료를 합산해 제작",
-     "href": "#feature-combined-craft"
+     "value": "7개 기능",
+     "label": "거점 시설·규칙·의뢰·도구",
+     "href": "#features"
     },
     {
-     "value": "후속 의뢰 · 저장",
-     "label": "의뢰 완료 뒤 해금, 다음 접속에 복구",
-     "href": "#feature-quest-chain"
+     "value": "23종 이벤트",
+     "label": "의뢰 조건으로 쓰는 게임 이벤트",
+     "href": "#feature-quest-events"
     },
     {
-     "value": "에디터 플러그인",
-     "label": "아이콘 일괄 생성 도구",
-     "href": "?project=icons"
+     "value": "에디터 도구",
+     "label": "아이콘 생성 · 구글 시트 로더",
+     "href": "#feature-icon-tool"
     }
    ],
    "architecture": {
-    "title": "구조와 담당 범위",
+    "title": "서비스 구조",
     "notes": [
      {
+      "title": "터미널 중심 탭 UI 분리",
+      "problem": "기능별 액터가 위젯 생성과 입력 모드를 직접 처리하면 UI 제어 로직이 분산됩니다.",
+      "solution": "터미널이 입력과 메인 위젯을 관리하고, 패널은 탭으로 전환하도록 분리했습니다."
+     },
+     {
+      "title": "인터페이스 기반 거점 상호작용",
+      "problem": "작업대와 창고에 서로 다른 클릭·UI 진입 방식을 두면 확장 경로가 일관되지 않습니다.",
+      "solution": "거점 시설이 모두 팀 공용 IFTInteractable을 구현해, 플레이어는 같은 방식으로 기능에 들어갑니다."
+     },
+     {
       "title": "규칙은 서브시스템에",
-      "problem": "작업대·창고마다 재료 검사와 차감 로직이 흩어져 있었습니다.",
-      "solution": "제작·창고·상점 규칙을 서브시스템으로 모았습니다."
+      "problem": "작업대·창고·게시판 액터마다 재료 검사와 차감 로직이 흩어져 있었습니다.",
+      "solution": "제작·창고·상점·의뢰 규칙을 GameInstance 서브시스템으로 옮기고, 액터는 진입점만 맡습니다."
      },
      {
-      "title": "화면은 뷰모델 값만 표시",
-      "problem": "C++ 위젯이 조회와 버튼 처리까지 맡아 수정마다 빌드가 필요했습니다.",
-      "solution": "상태는 뷰모델에, 배치와 바인딩은 블루프린트로 옮겼습니다."
-     },
-     {
-      "title": "데이터는 표로",
-      "problem": "레시피와 의뢰 연결이 코드에 고정되어 있었습니다.",
-      "solution": "DataTable과 구글 시트 로더로 행 추가만으로 확장합니다."
+      "title": "DataTable 기반 제작·의뢰 데이터",
+      "problem": "레시피와 의뢰 연결 정보를 코드에 고정하면 콘텐츠 추가 시 수정 범위가 커집니다.",
+      "solution": "레시피와 의뢰 조건을 DataTable로 관리하고, 구글 시트에서 바로 가져오게 했습니다."
      }
     ],
     "nodes": [
      {
-      "cls": "AFTHubTerminal · Workbench · Storage",
+      "id": "hub",
+      "col": 1,
+      "row": 1,
+      "cls": "AFTHubTerminal",
       "title": "거점 시설",
       "desc": "터미널, 작업대, 창고, 레이드 입구",
       "owner": "me"
      },
      {
+      "id": "ui",
+      "col": 2,
+      "row": 1,
+      "cls": "UFTHubMainWidget",
+      "title": "거점 UI · 뷰모델",
+      "desc": "터미널 탭, 의뢰·상점·중고거래·창고·제작 화면",
+      "owner": "me"
+     },
+     {
+      "id": "inv",
+      "col": 3,
+      "row": 1,
+      "cls": "UFTInventoryComponent",
+      "title": "인벤토리 · 장비 · 상호작용",
+      "desc": "가방, 장비, 상호작용, 신고 게이지 컴포넌트",
+      "owner": "team"
+     },
+     {
+      "id": "rule",
+      "col": 1,
+      "row": 2,
       "cls": "UFTCraftingSubsystem 외",
       "title": "거점 규칙",
-      "desc": "제작, 창고 이동, 상점·중고거래",
+      "desc": "제작, 창고 이동, 상점·중고거래 서브시스템",
       "owner": "me"
      },
      {
+      "id": "quest",
+      "col": 2,
+      "row": 2,
       "cls": "UFTObjectiveSubsystem",
       "title": "의뢰",
-      "desc": "수락·완료, 후속 해금, 저장·복원",
+      "desc": "수락·진행·완료, 후속 해금, 저장·복원",
       "owner": "me"
      },
      {
-      "cls": "UFTHubMainWidget · ViewModel",
-      "title": "거점 UI · 뷰모델",
-      "desc": "터미널 탭, 의뢰·상점·창고 화면",
-      "owner": "me"
+      "id": "item",
+      "col": 3,
+      "row": 2,
+      "cls": "AFTItemActor",
+      "title": "아이템 · 데이터",
+      "desc": "아이템 액터와 아이템 데이터 에셋 정의",
+      "owner": "team"
      },
      {
+      "id": "tool",
+      "col": 1,
+      "row": 3,
       "cls": "ProjectFTEditor",
       "title": "에디터 도구",
       "desc": "아이콘 자동 생성, 구글 시트 로더",
       "owner": "me"
      },
      {
-      "cls": "UFTInventoryComponent",
-      "title": "인벤토리",
-      "desc": "플레이어 가방, 아이템 수량",
+      "id": "raid",
+      "col": 2,
+      "row": 3,
+      "cls": "Player · Security · NPC",
+      "title": "마트 레이드",
+      "desc": "플레이어, 보안요원·손님 AI, 마트 레벨",
       "owner": "team"
+     }
+    ],
+    "edges": [
+     {
+      "from": "hub",
+      "to": "ui",
+      "label": "화면 열기"
      },
      {
-      "cls": "Player · AI",
-      "title": "플레이어 · 적",
-      "desc": "이동, 탐색, 보안요원 AI",
-      "owner": "team"
+      "from": "ui",
+      "to": "inv",
+      "label": "인벤토리 표시"
      },
      {
-      "cls": "Raid Level",
-      "title": "마트 레벨",
-      "desc": "A마트·B마트 배치와 탈출",
-      "owner": "team"
+      "from": "hub",
+      "to": "rule",
+      "label": "제작 · 이동 요청"
+     },
+     {
+      "from": "rule",
+      "to": "quest",
+      "label": "제작 · 구매 이벤트"
+     },
+     {
+      "from": "inv",
+      "to": "item",
+      "label": "아이템 정보"
+     },
+     {
+      "from": "tool",
+      "to": "rule",
+      "label": "레시피 · 의뢰 표"
+     },
+     {
+      "from": "raid",
+      "to": "quest",
+      "label": "훔치기 · 신고 이벤트"
      }
     ]
    },
    "features": [
     {
-     "id": "combined-craft",
-     "title": "가방과 창고의 재료를 합산해 제작",
-     "goal": "창고에 재료가 있어도 가방으로 옮겨야 제작할 수 있어 매번 번거로웠습니다. 재료가 어디 있든 바로 제작하게 하는 것이 목표였습니다.",
-     "design": "재료를 아이템별로 합친 뒤 가방과 창고 수량을 더해 검사합니다. 소비는 가방부터 하고, 지급에 실패하면 재료를 되돌립니다.",
-     "result": "재료가 나뉘어 있어도 바로 제작합니다. 같은 규칙을 의뢰 제출과 상점에도 썼습니다.",
-     "image": {
-      "src": "assets/ft-bat-storage.webp",
-      "alt": "가방에 자이로볼 한 개, 창고에 젓가락 한 개가 나뉘어 있는 화면"
-     },
-     "code": {
-      "file": "FTCraftingSubsystem.cpp",
-      "source": "TMap<FName, int32> RequiredCounts;\nfor (const FTCraftIngredientStruct& Ingredient : Recipe.RequiredItems)\n{\n\tif (Ingredient.ItemID.IsNone() || Ingredient.Count <= 0)\n\t{\n\t\treturn false;\n\t}\n\tRequiredCounts.FindOrAdd(Ingredient.ItemID) += Ingredient.Count;\n}\n\nfor (const TPair<FName, int32>& RequiredItem : RequiredCounts)\n{\n\tif (GetCombinedItemCount(PlayerInventory, StorageInventory,\n\t\tRequiredItem.Key) < RequiredItem.Value)\n\t{\n\t\treturn false;\n\t}\n}\nreturn true;"
-     }
-    },
-    {
-     "id": "quest-chain",
-     "title": "의뢰 완료 후 다음 의뢰 해금과 저장",
-     "goal": "의뢰를 끝내면 다음 목표가 이어지고, 게임을 껐다 켜도 진행이 남게 하는 것이 목표였습니다.",
-     "design": "의뢰 행에 요구·보상과 NextQuestIDs를 두고 DataTable로 관리합니다. 보상 지급에 실패하면 되돌리고, 진행 상태는 저장·복원합니다.",
-     "result": "완료하면 다음 의뢰와 상점 상품이 열리고, 다음 접속에 진행이 이어집니다.",
-     "image": {
-      "src": "assets/ft-bat-quest.webp",
-      "alt": "거점 메일에서 젓가락과 자이로볼 구입 의뢰와 보상 200코인, 수락 버튼을 보여주는 화면"
-     },
-     "code": {
-      "file": "FTObjectiveSubsystem.cpp",
-      "source": "for (const FName& ShopItemID : Quest->UnlockedShopItemIDs)\n{\n\tShopSubsystem->UnlockShopItem(ShopItemID);\n}\n\nCompletedQuestIDs.Add(QuestID);\nAvailableQuestIDs.Remove(QuestID);\nActiveQuestIDs.Remove(QuestID);\n\nfor (const FName& NextQuestID : Quest->NextQuestIDs)\n{\n\tUnlockQuest(NextQuestID);\n}"
-     }
-    },
-    {
      "id": "terminal",
-     "title": "터미널 하나에서 의뢰·상점·중고거래 전환",
-     "goal": "게시판과 상점이 각자 위젯과 입력 모드를 다뤄 UI 제어가 흩어져 있었습니다. 터미널 하나가 화면 전환을 맡게 하는 것이 목표였습니다.",
-     "design": "터미널이 입력 모드와 메인 위젯을 맡고 패널은 탭으로 전환합니다. 귀환하면 상점과 중고거래 목록을 갱신합니다.",
-     "result": "터미널 하나에서 의뢰를 받고 사고팝니다. 후반에는 배치를 블루프린트로 옮겨 빌드 없이 다듬었습니다.",
+     "title": "터미널 중심 탭형 거점 UI 통합",
+     "goal": "플레이어가 거점에서 의뢰와 상점 기능을 한 화면에서 이용해야 했습니다. 처음에는 게시판과 상점 액터가 각각 위젯 생성과 입력 모드를 처리해, 화면을 추가할 때마다 UI 제어 로직이 액터로 퍼지는 구조였습니다.",
+     "design": "게시판·상점에는 데이터와 거래 로직만 남기고, AFTHubTerminal과 UFTHubMainWidget이 입력 모드와 탭 전환을 담당하게 했습니다. 터미널에 접근하면 카메라가 모니터로 보간되고, 보간이 끝나기 전의 열기·닫기 입력은 무시합니다. 레이드에서 돌아오면 상점과 중고거래 목록을 갱신합니다.",
+     "result": "플레이어는 터미널 하나에서 의뢰·상점·중고거래를 전환해 이용합니다. 후반에는 배치와 바인딩을 블루프린트로 옮겨, C++ 빌드 없이 화면을 다듬었습니다.",
      "images": [
       {
        "src": "assets/ft-terminal-desktop.webp",
@@ -818,18 +1071,146 @@ window.PORTFOLIO = {
        "src": "assets/ft-terminal-shop.webp",
        "alt": "MEOW SHOP 구매 탭에서 젓가락을 선택해 가격과 수량, 구매 버튼이 보이는 화면"
       }
-     ]
+     ],
+     "code": {
+      "file": "FTHubTerminal.cpp",
+      "source": "void AFTHubTerminal::OpenHubWidget(AActor* Interactor)\n{\n\t// 진입 또는 복귀 카메라 보간이 끝나기 전에는 열기·닫기 입력을 모두 무시한다.\n\tif (bIsCameraTransitionInProgress)\n\t{\n\t\treturn;\n\t}\n\tif (bIsInComputerUseMode)\n\t{\n\t\tCloseHubWidget();\n\t\treturn;\n\t}\n\n\tEnterComputerUseMode(Interactor);   // 입력 모드와 카메라는 터미널이 소유\n\tif (!bIsInComputerUseMode)\n\t{\n\t\treturn;\n\t}\n\tPendingInteractor = Interactor;\n\tGetWorld()->GetTimerManager().SetTimer(\n\t\tShowHubWidgetTimerHandle, this,\n\t\t&AFTHubTerminal::ShowHubWidgetAfterCameraBlend, CameraBlendTime, false);\n}"
+     }
+    },
+    {
+     "id": "quest-state",
+     "title": "의뢰 수락·진행 상태 분리",
+     "goal": "플레이어가 수락한 의뢰와 완료한 의뢰를 구분해 확인해야 했습니다. 처음에는 의뢰 상태가 수락 가능에서 완료로만 바뀌어, 진행 중인 의뢰를 따로 관리하거나 상태별 목록을 보여 줄 수 없었습니다.",
+     "design": "EFTQuestStateType에 Active를 추가해 Locked → Available → Active → Completed로 나눴습니다. 상태별 집합(AvailableQuestIDs, ActiveQuestIDs, CompletedQuestIDs)을 두고 AcceptQuest, IsQuestActive, GetQuestListByState로 상태 전환과 목록 조회를 분리했습니다. 수락하는 순간 그 의뢰의 이벤트 진행을 0부터 세기 시작합니다.",
+     "result": "플레이어는 수락 가능·진행 중·완료 탭에서 의뢰를 나눠 봅니다. 진행 중인 의뢰는 마트 안 HUD에도 목표로 표시됩니다.",
+     "image": {
+      "src": "assets/ft-bat-quest.webp",
+      "alt": "거점 메일에서 젓가락과 자이로볼 구입 의뢰와 보상 200코인, 수락 버튼을 보여주는 화면"
+     },
+     "code": {
+      "file": "FTObjectiveSubsystem.cpp",
+      "source": "bool UFTObjectiveSubsystem::AcceptQuest(FName QuestID)\n{\n\tif (!AvailableQuestIDs.Contains(QuestID) || CompletedQuestIDs.Contains(QuestID))\n\t{\n\t\treturn false;\n\t}\n\tconst FTQuestStruct* Quest = FindQuestByID(QuestID);\n\tif (!Quest)\n\t{\n\t\treturn false;\n\t}\n\n\tAvailableQuestIDs.Remove(QuestID);\n\tActiveQuestIDs.Add(QuestID);\n\tActivateQuestProgress(*Quest);          // 이벤트 진행을 0부터 시작\n\tBroadcastQuestProgressChanged(QuestID); // 목록과 HUD 갱신\n\treturn true;\n}"
+     }
+    },
+    {
+     "id": "quest-chain",
+     "title": "DataTable 기반 의뢰 해금과 저장·복원",
+     "goal": "플레이어가 의뢰를 완료하면 다음 목표를 순서대로 받아야 했습니다. 의뢰별 요구 아이템과 보상, 다음 의뢰의 연결 정보를 게임 데이터로 관리하고, 게임을 껐다 켜도 진행이 남아야 했습니다.",
+     "design": "FTQuestStruct에 요구·보상 아이템과 NextQuestIDs, 해금할 상점 상품을 정의하고 DataTable로 관리했습니다. 완료 시 보상을 지급할 수 있는지 먼저 확인하고, 다음 ID를 UnlockQuest로 해금합니다. 상태 집합과 이벤트 진행 횟수는 세이브 스냅샷으로 저장하며, 복원할 때 사라진 ID와 바뀐 조건 배열은 현재 데이터에 맞춰 보정합니다.",
+     "result": "의뢰를 완료하면 다음 의뢰와 상점 상품이 열리고, 이어하기로 다시 접속하면 수락·진행 상태가 그대로 돌아옵니다.",
+     "code": {
+      "file": "FTObjectiveSubsystem.cpp",
+      "source": "for (const FName& ShopItemID : Quest->UnlockedShopItemIDs)\n{\n\tShopSubsystem->UnlockShopItem(ShopItemID);\n}\n\nCompletedQuestIDs.Add(QuestID);\nAvailableQuestIDs.Remove(QuestID);\nActiveQuestIDs.Remove(QuestID);\n\nfor (const FName& NextQuestID : Quest->NextQuestIDs)\n{\n\tUnlockQuest(NextQuestID);\n}"
+     }
+    },
+    {
+     "id": "quest-events",
+     "title": "게임 이벤트로 진행되는 의뢰 조건",
+     "goal": "아이템을 가져오는 의뢰만으로는 반복 플레이가 단조로웠습니다. 매대를 부수거나, 신고당하지 않고 탈출하거나, 물건을 제작하는 것 같은 행동을 조건으로 쓰되, 의뢰가 늘어날 때마다 각 시스템 코드를 고치고 싶지 않았습니다.",
+     "design": "의뢰 조건을 이벤트 태그·필요 횟수·아이템 필터로 정의했습니다(FFTQuestConditionStruct). UFTObjectiveSubsystem이 팀이 쓰던 GameplayMessage 채널 23종(제작·구매·훔치기·신고·체포·탈출 등)을 구독하고, 메시지가 오면 진행 중인 의뢰의 조건만 올립니다. 매 프레임 오는 게이지 변경 메시지는 일부러 구독하지 않았습니다.",
+     "result": "새 의뢰는 시트에 행을 추가하고 이벤트 태그만 고르면 됩니다. 제작·구매처럼 한 번에 여러 개를 얻는 행동은 수량만큼 진행됩니다.",
+     "image": {
+      "src": "assets/ft-shot-shelf.webp",
+      "alt": "마트 선반을 뒤지는 고양이와 왼쪽의 의뢰 목표 표시"
+     },
+     "code": {
+      "file": "FTObjectiveSubsystem.cpp",
+      "source": "for (const FName& QuestID : ActiveQuestIDs)   // 진행 중인 의뢰만\n{\n\tconst FTQuestStruct* Quest = FindQuestByID(QuestID);\n\t...\n\tfor (int32 Index = 0; Index < Quest->EventConditions.Num(); ++Index)\n\t{\n\t\tconst FFTQuestConditionStruct& Condition = Quest->EventConditions[Index];\n\t\tif (!Condition.IsValid() || Condition.EventTag != EventTag)\n\t\t{\n\t\t\tcontinue;\n\t\t}\n\t\t// 아이템 필터가 있으면 해당 아이템 메시지만 반영\n\t\tif (!Condition.ItemID.IsNone() && Condition.ItemID != ItemID)\n\t\t{\n\t\t\tcontinue;\n\t\t}\n\t\tconst int32 Previous = ProgressValues[Index];\n\t\tProgressValues[Index] = FMath::Min(Previous + Count, Condition.RequiredCount);\n\t\tbProgressChanged |= ProgressValues[Index] != Previous;\n\t}\n\tif (bProgressChanged)\n\t{\n\t\tBroadcastQuestProgressChanged(QuestID);\n\t}\n}"
+     }
+    },
+    {
+     "id": "combined-craft",
+     "title": "DataTable 기반 제작과 가방·창고 합산 소비",
+     "goal": "플레이어가 거점에서 재료를 소비해 아이템을 제작해야 했습니다. 레시피를 코드에 고정하지 않고 아이템을 추가할 때 확장할 수 있어야 했고, 창고에 재료가 있어도 가방으로 옮겨야만 제작되는 번거로움을 없애야 했습니다.",
+     "design": "FTCraftRecipeStruct를 DataTable 행으로 정의하고 UFTCraftingSubsystem이 읽습니다. 같은 재료가 여러 줄에 있어도 아이템별로 합친 뒤 가방과 창고 수량을 더해 검사합니다. 소비는 가방부터 하고 모자란 만큼 창고에서 꺼내며, 결과물 지급에 실패하면 재료를 되돌립니다.",
+     "result": "레시피는 DataTable 행 추가만으로 늘어나고, 재료가 가방과 창고에 나뉘어 있어도 바로 제작합니다. 같은 합산 규칙을 의뢰 제출과 상점 판매에도 썼습니다.",
+     "image": {
+      "src": "assets/ft-bat-recipe.webp",
+      "alt": "야구 방망이의 레시피 상세에 젓가락 한 개와 자이로볼 한 개, 제작하기 버튼이 표시된 화면"
+     },
+     "code": {
+      "file": "FTCraftingSubsystem.cpp",
+      "source": "TMap<FName, int32> RequiredCounts;\nfor (const FTCraftIngredientStruct& Ingredient : Recipe.RequiredItems)\n{\n\tif (Ingredient.ItemID.IsNone() || Ingredient.Count <= 0)\n\t{\n\t\treturn false;\n\t}\n\tRequiredCounts.FindOrAdd(Ingredient.ItemID) += Ingredient.Count;\n}\n\nfor (const TPair<FName, int32>& RequiredItem : RequiredCounts)\n{\n\tif (GetCombinedItemCount(PlayerInventory, StorageInventory,\n\t\tRequiredItem.Key) < RequiredItem.Value)\n\t{\n\t\treturn false;\n\t}\n}\nreturn true;"
+     }
+    },
+    {
+     "id": "storage-move",
+     "title": "실패하면 되돌리는 창고 이동",
+     "goal": "가방과 창고 사이로 아이템을 옮길 때, 한쪽에는 추가됐는데 다른 쪽에서 빼는 데 실패하면 아이템이 복사되거나 사라질 수 있었습니다. 이동이 실패해도 수량이 어긋나지 않아야 했습니다.",
+     "design": "UFTStorageSubsystem이 팀의 UFTInventoryComponent를 감싼 얇은 서비스 계층으로, 보관·꺼내기·합산·소모 규칙을 모읍니다. 받는 쪽에 먼저 추가하고, 보내는 쪽 제거가 실패하면 방금 추가한 것을 되돌립니다. 절반·전부 옮기기와 수량 나누기도 같은 함수를 씁니다. 인벤토리 컴포넌트 자체의 규칙은 바꾸지 않았습니다.",
+     "result": "무게나 칸이 모자라 이동이 실패해도 양쪽 수량이 유지됩니다. AFTHubStorage 액터는 화면 진입점과 창고 보유만 맡게 됐습니다.",
+     "image": {
+      "src": "assets/ft-bat-storage.webp",
+      "alt": "가방에 자이로볼 한 개, 창고에 젓가락 한 개가 나뉘어 있는 화면"
+     },
+     "code": {
+      "file": "FTStorageSubsystem.cpp",
+      "source": "if (SourceInventory->GetItemQuantity(ItemID) < Count)\n{\n\treturn false;\n}\nif (!AddStorageItem(StorageInventory, ItemID, Count))\n{\n\treturn false;\n}\n\n// 창고 추가 후 플레이어 제거가 실패하면, 방금 추가한 창고 아이템을 되돌린다.\nif (!SourceInventory->RemoveItem(ItemID, Count))\n{\n\tRemoveStorageItem(StorageInventory, ItemID, Count);\n\treturn false;\n}\nreturn true;"
+     }
+    },
+    {
+     "id": "icon-tool",
+     "title": "아이템 아이콘 자동 생성 에디터 도구",
+     "goal": "여러 아이템 DataAsset에 맞는 아이콘을 일관된 방식으로 준비해야 했습니다. 아이템 메시를 아이콘으로 만들 때마다 구도와 조명을 손으로 맞추면 반복 작업이 늘고 에셋마다 표현이 달라졌습니다.",
+     "design": "ProjectFTEditor 모듈에 UFTItemIconEditorLibrary를 만들었습니다. SceneCaptureComponent2D로 메시를 촬영하고, 카메라 거리·회전·FOV는 아이템 DataAsset 값으로 조절합니다. 메시만 따로 한 번 더 촬영해 배경을 투명하게 만들고, 결과 텍스처를 DataAsset에 자동 연결합니다.",
+     "result": "아이템 DataAsset을 지정하면 아이콘 텍스처가 생성되어 연결됩니다. 이후 이 도구를 독립 플러그인으로 다시 만들어 다음 프로젝트에서도 썼습니다.",
+     "image": {
+      "src": "assets/icon-tool.webp",
+      "alt": "아이템 아이콘 생성 도구에서 모델 목록과 투명 배경 미리보기가 보이는 에디터 화면"
+     },
+     "links": [
+      {
+       "label": "독립 플러그인으로 만든 아이콘 생성기 보기",
+       "url": "?project=icons",
+       "internal": true
+      }
+     ],
+     "code": {
+      "file": "FTItemIconEditorLibrary.cpp",
+      "source": "USceneCaptureComponent2D* CaptureComponent =\n\tNewObject<USceneCaptureComponent2D>(PreviewActor, TEXT(\"IconPreviewCapture\"));\nPreviewActor->AddInstanceComponent(CaptureComponent);\nCaptureComponent->TextureTarget = RenderTarget;\nCaptureComponent->CaptureSource = SCS_FinalColorLDR;\n// 구도는 아이템 DataAsset의 값으로 조절한다\nCaptureComponent->FOVAngle = FMath::Clamp(ItemDataAsset->ItemData.IconFOV, 5.0f, 170.0f);\nCaptureComponent->bCaptureEveryFrame = false;\nCaptureComponent->SetWorldLocation(CameraLocation);\nCaptureComponent->SetWorldRotation(CameraRotation);\nCaptureComponent->RegisterComponent();\nCaptureComponent->CaptureScene();\n...\n// 메시만 다시 촬영해 투명 배경용 마스크를 만든다\nCaptureComponent->TextureTarget = MaskRenderTarget;\nCaptureComponent->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;\nCaptureComponent->ShowOnlyComponent(MeshComponent);\nCaptureComponent->CaptureScene();"
+     }
     }
    ],
    "learnings": [
     "거점 UI는 입력 모드와 패널 전환의 소유권을 한 진입점에 모아야 합니다.",
-    "여러 보관함을 쓰는 규칙은 조건 검사와 실제 소비 순서를 함께 설계해야 합니다.",
-    "아이템 이동과 보상 지급은 한쪽이 실패하면 되돌려 수량이 어긋나지 않게 해야 합니다.",
-    "반복되는 에셋 작업은 조절값을 데이터로 노출한 에디터 도구로 줄일 수 있습니다."
+    "여러 인벤토리를 사용하는 게임 규칙은 조건 검사와 실제 소비 순서를 함께 설계해야 합니다.",
+    "아이템 이동은 한쪽 변경 실패 시 되돌리기를 수행해 수량 정합성을 보장해야 합니다.",
+    "조건을 이벤트와 데이터로 표현하면, 콘텐츠가 늘어도 코드는 그대로 둘 수 있습니다.",
+    "반복되는 에셋 제작은 조절값을 데이터로 노출한 에디터 도구로 자동화해야 합니다."
    ],
    "related": [
     "icons"
-   ]
+   ],
+   "more": {
+    "title": "그 밖에 맡은 작업",
+    "groups": [
+     {
+      "title": "데이터 도구",
+      "items": [
+       "구글 시트의 의뢰·레시피·아이템 표를 DataTable로 가져오는 로더와 파서",
+       "아이템 메시·아이콘 자동 임포트 스크립트",
+       "상점 상품과 중고거래 글을 아이템 데이터에서 생성"
+      ]
+     },
+     {
+      "title": "거점 화면",
+      "items": [
+       "상점 구매·판매와 절반·전부 수량 버튼",
+       "마트 선택 화면과 B마트 입장권",
+       "메인 메뉴와 이어하기 버튼",
+       "아이템 타일을 공용 위젯으로 통일"
+      ]
+     },
+     {
+      "title": "구조 개선",
+      "items": [
+       "C++ 위젯의 조회·버튼 처리를 뷰모델과 블루프린트로 이전",
+       "작업대·창고·게시판 로직을 서브시스템으로 이전",
+       "거점 배경과 조명, 효과음"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "kc",
@@ -929,9 +1310,10 @@ window.PORTFOLIO = {
    "env": "Unreal Engine 5.8 · C++ · Steam OSS",
    "roles": [
     "팀장, 공동 기획 진행",
-    "플레이어 이동·조작과 회전 입력 서버 검증",
-    "런타임 메시 페인팅 기반 캐릭터 페인트 커스터마이징",
-    "외형 저장·동기화 최적화와 재입장·로비 이탈 버그 수정"
+    "플레이어 이동·조작·대시와 상호작용 서버 검증",
+    "부위별 페인트 커스터마이징과 멀티플레이 동기화",
+    "외형 저장·버전 호환과 렌더 타깃 메모리 최적화",
+    "카메라 연출, 애니메이션·사운드 연결"
    ],
    "stats": [
     {
@@ -951,84 +1333,176 @@ window.PORTFOLIO = {
     }
    ],
    "architecture": {
-    "title": "구조와 담당 범위",
+    "title": "서비스 구조",
     "notes": [
+     {
+      "title": "입력은 서버가 다시 확인",
+      "problem": "클라이언트가 보낸 회전값과 상호작용 대상을 그대로 믿으면 잘못된 값이나 닿지 않는 대상이 적용됩니다.",
+      "solution": "회전은 범위와 빈도를, 상호작용은 거리·시야·인터페이스 구현 여부를 서버에서 다시 검증합니다."
+     },
+     {
+      "title": "필요한 캐릭터만 렌더 타깃 생성",
+      "problem": "그리지 않은 캐릭터와 서버까지 모두 페인트용 렌더 타깃을 만들었습니다.",
+      "solution": "커스텀 외형이 있는 캐릭터만 만들고, 기본 외형으로 돌아가면 해제합니다."
+     },
      {
       "title": "복제는 작게",
       "problem": "그림 데이터 전체를 복제하면 모든 참가자에게 계속 오갑니다.",
-      "solution": "Revision·Hash만 복제하고, 필요한 쪽이 청크로 받습니다."
+      "solution": "Revision·Hash만 복제하고, 필요한 쪽이 32KB 청크로 받아 캐시합니다."
      },
      {
       "title": "같은 그림은 같은 Hash",
-      "problem": "재입장하면 이름 번호가 바뀌어 새 그림으로 처리됐습니다.",
-      "solution": "인스턴스 번호를 빼는 정규화를 넣었습니다."
+      "problem": "재입장하면 액터 이름 번호가 바뀌어 같은 그림이 새 그림으로 처리됐습니다.",
+      "solution": "저장·전송 전에 인스턴스 번호를 빼는 정규화를 넣었습니다."
      }
     ],
     "nodes": [
      {
-      "cls": "UKCPlayerCustomizationComponent",
-      "title": "외형 적용",
-      "desc": "런타임 페인트 타깃 생성·해제, 페인트 적용",
-      "owner": "me"
-     },
-     {
-      "cls": "UKCCustomizationSaveSubsystem",
-      "title": "외형 저장",
-      "desc": "SaveGame 저장·로드, 버전 호환",
-      "owner": "part"
-     },
-     {
-      "cls": "UKCCustomizationNetworkComponent",
-      "title": "외형 동기화",
-      "desc": "청크 업로드·다운로드, ACK, 캐시",
-      "owner": "part"
-     },
-     {
-      "cls": "AKCPlayerCharacter",
-      "title": "플레이어 캐릭터",
-      "desc": "이동, 마우스 방향 회전, 대시, 상호작용 판정",
-      "owner": "me"
-     },
-     {
-      "cls": "UKCGA_ActionRuntimeBase",
-      "title": "어빌리티 · 전투 행동",
-      "desc": "공격·대시 어빌리티, 능력치",
-      "owner": "part"
-     },
-     {
-      "cls": "MeshPaintingCore",
-      "title": "메시 페인팅 플러그인",
-      "desc": "브러시·색상 위젯(마켓플레이스 플러그인 수정)",
-      "owner": "part"
-     },
-     {
-      "cls": "UKCSessionSubsystem",
-      "title": "로비 · 세션",
-      "desc": "Steam 세션, 로비, 친구 목록",
-      "owner": "team"
-     },
-     {
+      "id": "mode",
+      "col": 1,
+      "row": 1,
       "cls": "AKCGameMode",
       "title": "게임 규칙 · 진행",
-      "desc": "경기 흐름, 레시피, 점수",
+      "desc": "게임 모드와 상태, 레벨 정보, 레시피 데이터 관리",
       "owner": "team"
      },
      {
+      "id": "player",
+      "col": 2,
+      "row": 1,
+      "cls": "AKCPlayerCharacter",
+      "title": "플레이어 캐릭터",
+      "desc": "이동, 마우스 방향 회전, 상호작용 판정, 카메라 연출",
+      "owner": "me"
+     },
+     {
+      "id": "custom",
+      "col": 3,
+      "row": 1,
+      "cls": "UKCPlayerCustomizationComponent",
+      "title": "외형 커스터마이징",
+      "desc": "부위별 페인트 타깃 생성·해제, 외형 적용",
+      "owner": "me"
+     },
+     {
+      "id": "ui",
+      "col": 1,
+      "row": 2,
       "cls": "UKCUserWidget",
       "title": "UI · HUD",
-      "desc": "경기 HUD, 옵션, 결과 화면",
+      "desc": "위젯, 뷰모델, 옵션 설정, UI 스타일 관리",
       "owner": "team"
+     },
+     {
+      "id": "ability",
+      "col": 2,
+      "row": 2,
+      "cls": "UKCGA_PlayerDash",
+      "title": "어빌리티 · 전투 행동",
+      "desc": "대시와 스태미나는 직접 구현, 공격 어빌리티는 고착 수정",
+      "owner": "part"
+     },
+     {
+      "id": "sync",
+      "col": 3,
+      "row": 2,
+      "cls": "UKCCustomizationSaveSubsystem",
+      "title": "외형 저장 · 동기화",
+      "desc": "SaveGame 저장, 버전 호환, 청크 업로드·다운로드",
+      "owner": "part"
+     },
+     {
+      "id": "lobby",
+      "col": 3,
+      "row": 3,
+      "cls": "UKCSessionSubsystem",
+      "title": "로비 · 세션",
+      "desc": "로비 캐릭터와 컨트롤러, 세션, 친구 목록 처리",
+      "owner": "team"
+     }
+    ],
+    "edges": [
+     {
+      "from": "mode",
+      "to": "player",
+      "label": "스폰 · 팀 배정"
+     },
+     {
+      "from": "player",
+      "to": "custom",
+      "label": "외형 적용"
+     },
+     {
+      "from": "player",
+      "to": "ability",
+      "label": "대시 · 공격 입력"
+     },
+     {
+      "from": "ability",
+      "to": "ui",
+      "label": "스태미나 표시"
+     },
+     {
+      "from": "custom",
+      "to": "sync",
+      "label": "저장 · 전송"
+     },
+     {
+      "from": "lobby",
+      "to": "sync",
+      "label": "로비에서 편집 · 표시"
      }
     ],
     "foot": "외형 저장·동기화 구조는 AI 코딩 도구(Codex)가 제안한 설계를 바탕으로 했고, 저는 최적화하며 동작을 확인하고 문제를 고쳤기 때문에 일부 구현으로 표시했습니다."
    },
    "features": [
     {
+     "id": "facing",
+     "title": "상대를 겨눈 채 피하는 조작과 회전 서버 검증",
+     "goal": "난투 게임인데 이동 방향과 바라보는 방향이 묶여 있어, 피하면서 상대를 겨눌 수 없었습니다. 조작을 나누되, 클라이언트가 보내는 회전값이 잘못되거나 과도하게 몰려도 서버가 흔들리지 않아야 했습니다.",
+     "design": "이동은 키보드, 회전은 마우스 방향으로 나누고 회전값은 서버 RPC로 보냅니다. 서버는 NaN·Inf와 -180°~180° 밖의 값을 거부하고, 수락 빈도를 최대 60Hz로 제한합니다. 지연으로 여러 요청이 한 틱에 몰리면 중간값은 버리고 최신 각도만 적용합니다. 마우스로 즉시 뒤돌아 겨누는 조작은 유지하도록 회전 속도 자체는 제한하지 않았습니다.",
+     "result": "옆으로 피하면서 계속 겨눌 수 있고, 잘못되거나 과도한 회전 요청은 서버에서 걸러집니다.",
+     "code": {
+      "file": "KCPlayerCharacter.cpp",
+      "source": "void AKCPlayerCharacter::ServerSetFacingYaw_Implementation(const float FacingYaw)\n{\n\tif (!IsValidFacingYaw(FacingYaw)) return;   // NaN·Inf·범위 밖 거부\n\n\tconst double Now = GetWorld()->GetTimeSeconds();\n\tconst double Elapsed = Now - LastServerFacingUpdateTimeSeconds;\n\tif (Elapsed >= MinimumServerFacingUpdateInterval)   // 1/60초\n\t{\n\t\tApplyAcceptedServerFacingYaw(FacingYaw, Now);\n\t\treturn;\n\t}\n\t// 같은 서버 틱에 몰린 RPC는 최신 방향 하나만 다음 슬롯에 적용\n\tPendingServerFacingYaw = FacingYaw;\n\tbHasPendingServerFacingYaw = true;\n\t...\n}"
+     }
+    },
+    {
+     "id": "interaction",
+     "title": "태그 기반 상호작용 판정과 서버 재검증",
+     "goal": "재료와 도구가 바닥에 빽빽하게 놓이는 게임이라, 원하는 물건을 정확히 집어야 했습니다. 처음에는 액터 위치 기준으로 대상을 골라 큰 물체의 가장자리에서는 집히지 않았고, 클라이언트가 고른 대상을 서버가 그대로 실행했습니다.",
+     "design": "Interactable 컴포넌트 태그가 붙은 전방 대상만 후보로 삼고, 액터 위치가 아니라 가장 가까운 충돌 표면까지의 거리로 고릅니다. 시야 검사는 벽과 고정 장애물만 막고 주변의 다른 아이템은 무시합니다. 서버는 요청받은 대상의 거리·시야·인터페이스 구현 여부를 같은 함수로 다시 확인한 뒤 실행합니다. Interact 구현은 아이템 담당이 갖도록 중복 이벤트를 걷어 냈습니다.",
+     "result": "아이템이 겹쳐 있어도 앞에 있는 것이 집히고, 닿지 않는 대상에 대한 요청은 서버에서 무시됩니다.",
+     "image": {
+      "src": "assets/kc-shot-submit.webp",
+      "alt": "캐릭터가 오이를 들고 냄비 앞에 서 있고 E Submit 안내가 떠 있는 화면"
+     },
+     "code": {
+      "file": "KCPlayerInteractionComponent.cpp",
+      "source": "void UKCPlayerInteractionComponent::ServerTryInteract_Implementation(AActor* TargetActor)\n{\n\t// 클라이언트가 고른 대상을 서버 기준으로 다시 확인한다\n\tif (!FindInteractionComponent(TargetActor, bRequireLineOfSight))\n\t{\n\t\treturn;\n\t}\n\tIKCInteractableInterface::Execute_Interact(TargetActor, GetOwner());\n}\n\n// FindInteractionComponent: 태그·시야를 통과한 컴포넌트 중 가장 가까운 것\nfor (UPrimitiveComponent* Candidate : OverlappingTargetComponents)\n{\n\tif (!Candidate || Candidate->GetOwner() != TargetActor\n\t\t|| !IsValidInteractionComponent(Candidate, bCheckLineOfSight))\n\t{\n\t\tcontinue;\n\t}\n\tconst float DistanceSquared = FVector::DistSquared2D(\n\t\tGetOwner()->GetActorLocation(), Candidate->Bounds.Origin);\n\t...\n}"
+     }
+    },
+    {
+     "id": "dash-camera",
+     "title": "스태미나 대시와 마우스 방향 카메라",
+     "goal": "도망치고 쫓는 재미가 있어야 했지만, 대시를 무한히 쓸 수 있으면 난투가 단조로워집니다. 또 탑다운 고정 카메라에서는 마우스를 겨눈 방향의 상대가 화면 밖에 있는 일이 잦았습니다.",
+     "design": "대시를 GAS 어빌리티로 만들고 비용과 쿨다운을 GameplayEffect로 걸어 스태미나와 연동했습니다. 스태미나는 시간이 지나면 다시 찹니다. 카메라는 마우스 방향으로 살짝 먼저 움직이게 했습니다(중앙 데드존 80, 최대 220, 보간 속도 7.5). 로컬 플레이어에게만 적용하고, 대시와 피격에는 짧은 카메라 반응을 더했습니다.",
+     "result": "대시는 스태미나가 있을 때만 쓰는 선택지가 됐고, 겨눈 방향이 화면에 더 넓게 보입니다. 대시 비용과 쿨다운은 자동 검사로 확인합니다.",
+     "image": {
+      "src": "assets/kc-shot-arena.webp",
+      "alt": "원형 경기장 위에 재료와 캐릭터들이 있고 남은 시간과 점수가 보이는 화면"
+     },
+     "code": {
+      "file": "KCPlayerCharacter.cpp",
+      "source": "// 마우스가 중앙 데드존을 벗어난 만큼만, 최대 거리까지 카메라를 먼저 보낸다\nif (CursorDistance > CameraLookAheadDeadZone &&\n\tCameraLookAheadStrength > 0.0f &&\n\tCameraLookAheadMaxDistance > 0.0f)\n{\n\tconst float LookAheadDistance = FMath::Min(\n\t\t(CursorDistance - CameraLookAheadDeadZone) * CameraLookAheadStrength,\n\t\tCameraLookAheadMaxDistance);\n\tDesiredOffset = FlatOffset.GetSafeNormal2D() * LookAheadDistance;\n}\nCurrentCameraLookAheadOffset = FMath::VInterpTo(\n\tCurrentCameraLookAheadOffset, DesiredOffset,\n\tDeltaSeconds, CameraLookAheadInterpSpeed);"
+     }
+    },
+    {
      "id": "runtime-paint",
-     "title": "로비에서 캐릭터 눈과 앞치마에 직접 그리기",
-     "goal": "같은 캐릭터를 쓰는 여섯 명이 서로를 한눈에 알아보게 하는 것이 목표였습니다.",
-     "design": "런타임 페인트 타깃을 눈·앞치마·모자에 연결했습니다. 기본 외형과 데디케이티드 서버에서는 렌더 타깃을 만들지 않습니다.",
-     "result": "색상 팔레트로 칠하고 저장합니다. 그리지 않은 캐릭터는 렌더 타깃 메모리를 쓰지 않습니다.",
+     "title": "부위를 골라 직접 그리는 캐릭터 커스터마이징",
+     "goal": "여섯 명이 같은 캐릭터를 쓰기 때문에 난투 중에 서로를 한눈에 알아보기 어려웠습니다. 정해진 스킨을 고르는 대신, 로비에서 자기 캐릭터에 직접 그리게 하고 싶었습니다.",
+     "design": "마켓플레이스의 런타임 메시 페인팅 플러그인을 가져와 눈·앞치마·모자 부위에 페인트 타깃을 연결했습니다. 로비에서 캐릭터를 돌려 보며 색상 팔레트로 칠합니다. 기본 외형인 캐릭터와 데디케이티드 서버에서는 렌더 타깃을 만들지 않고, 편집을 시작하거나 커스텀 외형을 받을 때만 생성합니다.",
+     "result": "로비에서 그린 외형이 경기장 캐릭터에 그대로 적용됩니다. 그리지 않은 캐릭터는 렌더 타깃 메모리를 쓰지 않습니다.",
      "image": {
       "src": "assets/kc-paint-stars.webp",
       "alt": "검은 앞치마와 흰 별 눈을 그린 빨간 캐릭터와 색상 팔레트"
@@ -1046,10 +1520,10 @@ window.PORTFOLIO = {
     },
     {
      "id": "save-version",
-     "title": "외형 저장과 버전 호환",
-     "goal": "그린 외형은 다시 켜도 남아 있고, 해상도 변경 전 저장과는 섞이지 않게 하는 것이 목표였습니다.",
-     "design": "SaveGame에 저장 버전과 스키마 버전을 함께 기록하고, 이전 버전 데이터는 새로 시작하게 했습니다.",
-     "result": "현재 버전 외형만 불러오고 보냅니다. 자동화 테스트로 확인했습니다.",
+     "title": "외형 해상도 전환과 저장 버전 호환",
+     "goal": "페인트 렌더 타깃을 512에서 256으로 줄이면서, 이전 해상도로 저장된 데이터와 네트워크로 전달되는 데이터가 섞이는 문제를 다뤄야 했습니다. 해상도를 낮춰도 그림이 뭉개지지 않는지도 먼저 확인해야 했습니다.",
+     "design": "먼저 콘솔 변수(kc.Customization.PreviewRenderTargetSize)로 256 크기를 로컬 미리보기 전용 A/B 모드로 시험했고, 이 모드에서는 저장과 업로드를 막았습니다. 비교 뒤 256을 정식 크기로 바꾸면서 SaveGame에 저장 버전과 스키마 버전을 함께 기록했습니다. 규격이 맞지 않는 로컬 저장은 없는 것으로 처리해 기본 외형으로 시작하고, 다음 저장 때 정상 데이터로 덮어씁니다.",
+     "result": "256 해상도가 정식 크기가 되었고, 이전 버전 저장 데이터는 오류 없이 기본 외형으로 초기화됩니다. 저장·네트워크 자동 검사로 확인했습니다.",
      "code": {
       "file": "KCCustomizationSaveSubsystem.cpp",
       "source": "bool IsCurrentSaveData(const UKCCustomizationSaveGame* SaveData)\n{\n\treturn SaveData &&\n\t\tSaveData->SaveVersion == UKCCustomizationSaveGame::CurrentSaveVersion &&\n\t\tSaveData->TargetSchemaVersion ==\n\t\t\tUKCCustomizationSaveGame::CurrentTargetSchemaVersion;\n}\n\nbool IsObsoleteSaveData(const UKCCustomizationSaveGame* SaveData)\n{\n\treturn SaveData &&\n\t\tSaveData->SaveVersion < UKCCustomizationSaveGame::CurrentSaveVersion &&\n\t\tSaveData->TargetSchemaVersion <\n\t\t\tUKCCustomizationSaveGame::CurrentTargetSchemaVersion;\n}"
@@ -1057,10 +1531,10 @@ window.PORTFOLIO = {
     },
     {
      "id": "chunk-sync",
-     "title": "외형 동기화 최적화와 다듬기",
-     "goal": "저장한 그림이 다른 참가자의 로비와 경기장에서도 똑같이 보이게 하는 것이 목표였습니다.",
-     "design": "구조(Revision·Hash 복제 + 32KB 청크 전송)는 Codex 제안을 바탕으로 했습니다. 저는 잘못된 요청 거절, 적용 주기 조정, 재입장·이탈 버그를 맡았습니다.",
-     "result": "저장하면 다른 화면에도 같은 외형이 나타나고, ReliableBufferOverflow 없이 6명이 주고받습니다.",
+     "title": "외형 멀티플레이 동기화 최적화",
+     "goal": "저장한 그림이 다른 참가자의 로비와 경기장에서도 똑같이 보여야 했습니다. 그림 데이터는 한 번에 보내기에는 크고, 여섯 명이 서로의 외형을 받아야 합니다.",
+     "design": "구조(Revision·Hash 복제 + 32KB 청크와 ACK 전송)는 Codex 제안을 바탕으로 했습니다. 저는 그 위에서 단계별로 최적화했습니다. 전체 복사를 MoveTemp 이동으로 바꾸고, 서버 다운로드는 수신자마다 버퍼를 복제하지 않고 PlayerState의 검증된 데이터를 참조합니다. PlayerState 교체와 심리스 트래블 때 임시 버퍼와 캐시를 정리하고, 편집 기록은 16개·16MiB로 상한을 뒀습니다.",
+     "result": "저장하면 다른 화면에도 같은 외형이 나타나고, ReliableBufferOverflow 없이 6명이 주고받습니다. 청크 크기나 순서가 맞지 않는 업로드는 서버가 중단시킵니다.",
      "image": {
       "src": "assets/kc-lobby-after-save.webp",
       "alt": "파란 팀 로비에서 빨간 캐릭터의 검은 앞치마와 별 모양 눈이 보이는 화면"
@@ -1069,49 +1543,46 @@ window.PORTFOLIO = {
       "file": "KCCustomizationNetworkComponent.cpp",
       "source": "void UKCCustomizationNetworkComponent::ServerUploadCustomizationChunk_Implementation(\n\tconst int32 UploadId, const int32 ChunkIndex, const TArray<uint8>& ChunkBytes)\n{\n\tif (ActiveCustomizationUpload.UploadId != UploadId ||\n\t\tActiveCustomizationUpload.NextChunkIndex != ChunkIndex ||\n\t\tChunkBytes.IsEmpty() ||\n\t\tChunkBytes.Num() > KCCustomizationNetwork::ChunkSizeBytes ||\n\t\tActiveCustomizationUpload.Bytes.Num() + ChunkBytes.Num() >\n\t\t\tActiveCustomizationUpload.ExpectedBytes)\n\t{\n\t\tActiveCustomizationUpload.Reset();\n\t\tClientFinishCustomizationUpload(UploadId, false);\n\t\treturn;\n\t}\n\tActiveCustomizationUpload.Bytes.Append(ChunkBytes);\n\t++ActiveCustomizationUpload.NextChunkIndex;\n\tClientRequestCustomizationUploadChunk(   // 다음 조각 요청(ACK)\n\t\tUploadId, ActiveCustomizationUpload.NextChunkIndex);\n}"
      }
-    },
-    {
-     "id": "facing",
-     "title": "상대를 겨눈 채 피하는 조작과 회전 검증",
-     "goal": "이동 방향과 바라보는 방향이 묶여 있어 피하면서 겨눌 수 없었습니다. 상대를 겨눈 채 피할 수 있게 하는 것이 목표였습니다.",
-     "design": "이동과 마우스 회전을 나누고, 서버는 각도를 검증해 초당 최대 60회만 적용합니다. 몰린 요청은 최신 값만 씁니다.",
-     "result": "옆으로 피하며 계속 겨눌 수 있고, 잘못된 회전 요청은 서버에서 걸러집니다.",
-     "image": {
-      "src": "assets/kc-shot-arena.webp",
-      "alt": "원형 경기장 위에 재료와 캐릭터들이 있고 남은 시간과 점수가 보이는 화면"
-     },
-     "code": {
-      "file": "KCPlayerCharacter.cpp",
-      "source": "void AKCPlayerCharacter::ServerSetFacingYaw_Implementation(const float FacingYaw)\n{\n\tif (!IsValidFacingYaw(FacingYaw)) return;   // NaN·Inf·범위 밖 거부\n\n\tconst double Now = GetWorld()->GetTimeSeconds();\n\tconst double Elapsed = Now - LastServerFacingUpdateTimeSeconds;\n\tif (Elapsed >= MinimumServerFacingUpdateInterval)   // 1/60초\n\t{\n\t\tApplyAcceptedServerFacingYaw(FacingYaw, Now);\n\t\treturn;\n\t}\n\t// 같은 서버 틱에 몰린 RPC는 최신 방향 하나만 다음 슬롯에 적용\n\tPendingServerFacingYaw = FacingYaw;\n\tbHasPendingServerFacingYaw = true;\n\t...\n}"
-     }
     }
    ],
    "troubleshooting": [
+    {
+     "id": "attack-stuck",
+     "title": "대시와 공격을 빠르게 누르면 공격이 먹통",
+     "problem": "멀티플레이 테스트에서 대시와 공격을 빠르게 입력하면 공격이 나가지 않았고, 이후 공격 입력이 계속 무시됐습니다. 후라이팬을 버렸다가 다시 주워야 복구됐습니다.",
+     "cause": "공격 몽타주가 블렌드아웃된 뒤 대시 몽타주에 끊기면 완료·중단 콜백이 모두 오지 않는 구간이 있어, 공격 어빌리티가 서버에서 활성 상태로 남았습니다. 대시 중 공격을 막는 공통 태그도 없었습니다.",
+     "fix": "공격 어빌리티에 공통 태그 Ability.Attack을 붙이고 대시가 이 태그를 차단하게 했습니다. 클라이언트도 예측 재생 전에 차단 여부를 확인합니다. 블렌드아웃 뒤에 끊겨도 중단 콜백이 오게 하고, 대시는 루트 모션 종료와 몽타주 종료 중 먼저 오는 쪽에서 끝나도록 했습니다.",
+     "result": "대시 중에는 공격이 시작되지 않고, 연타해도 공격 어빌리티가 고착되지 않습니다.",
+     "code": {
+      "file": "KCGA_PlayerDash.cpp · KCAbilitySystemComponent.cpp",
+      "source": "// 대시가 활성인 동안 공격 어빌리티를 GAS에서 차단\nActivationOwnedTags.AddTag(TAG_KC_State_Dashing);\nBlockAbilitiesWithTag.AddTag(TAG_KC_Ability_Attack);\n\n// 클라이언트가 공격 몽타주를 먼저 예측 재생해 대시를 끊지 않도록 확인\nconst FGameplayTagContainer* AbilityTags = Spec && Spec->Ability\n\t? &Spec->Ability->GetAssetTags()\n\t: nullptr;\nif (AbilityTags && AbilityTags->HasTag(TAG_KC_Ability_Attack) &&\n\tAreAbilityTagsBlocked(*AbilityTags))\n{\n\treturn false;\n}"
+     }
+    },
     {
      "id": "rt-memory",
      "title": "캐릭터마다 16 MiB를 쓰던 렌더 타깃",
      "metric": "약 16 → 4 MiB",
      "metricLabel": "캐릭터당 페인트 렌더 타깃 · 해상도 기준 계산값",
      "problem": "꾸민 플레이어가 여럿 모이면 렉이 걸리거나 튕겼습니다.",
-     "cause": "그리지 않은 캐릭터와 데디케이티드 서버에도 512×512 RGBA16f 렌더 타깃을 만들었습니다.",
-     "fix": "커스텀 외형이 있을 때만 생성하고, A/B 비교 후 256으로 바꿨습니다.",
+     "cause": "그리지 않은 캐릭터, 빈 로비 슬롯, 데디케이티드 서버에도 512×512 RGBA16f 렌더 타깃을 만들었습니다.",
+     "fix": "커스텀 외형을 적용하거나 편집을 시작할 때만 생성하고, 기본 외형으로 돌아가면 해제합니다. 이어서 콘솔 변수로 256 크기를 A/B 비교한 뒤 정식 크기로 바꿨습니다.",
      "result": "해상도 기준 계산으로 캐릭터당 약 16 → 4 MiB. 프로파일러 실측은 하지 않았습니다."
     },
     {
      "id": "reenter",
      "title": "재입장하면 같은 그림을 새 그림으로 인식",
-     "problem": "로비 재입장 후 저장한 외형의 업로드가 실패했습니다.",
-     "cause": "액터 이름 끝 번호(_C_0, _C_1)가 바뀌어 Hash가 달라졌습니다.",
-     "fix": "저장·전송 전에 번호를 빼고, 기존 저장의 중복도 정리했습니다.",
+     "problem": "로비에 다시 들어온 뒤 저장한 외형을 올리면 업로드가 실패했습니다.",
+     "cause": "그림 데이터에 들어가는 액터 이름 끝의 인스턴스 번호(_C_0, _C_1)가 재입장마다 바뀌어, 같은 그림인데 Hash가 달라졌습니다.",
+     "fix": "저장·전송 전에 인스턴스 번호를 빼는 정규화를 넣고, 기존 저장에 쌓인 중복도 정리했습니다.",
      "result": "번호가 바뀌어도 같은 그림으로 인식하며, 정규화 테스트를 추가했습니다."
     },
     {
      "id": "release",
-     "title": "경기 시작 때 받던 외형이 사라짐",
-     "problem": "로비에서 받던 외형이 경기장 캐릭터에 적용되지 않았습니다.",
-     "cause": "로비 캐릭터가 사라질 때 진행 중인 다운로드와 캐시를 함께 취소했습니다.",
-     "fix": "표시 대상만 분리하고, 받던 데이터는 끝까지 받아 캐시에 남깁니다.",
-     "result": "경기장의 새 캐릭터가 로비에서 받은 외형을 재사용합니다.",
+     "title": "로비 표시 캐릭터가 사라질 때 받던 외형이 유실",
+     "problem": "로비에서 받던 외형이 경기 시작 뒤 캐릭터에 적용되지 않아, 같은 외형 데이터를 처음부터 다시 받아야 했습니다.",
+     "cause": "로비 표시용 액터가 먼저 사라지면 ForgetCustomizationData가 캐시와 전송 상태를 모두 지웠습니다.",
+     "fix": "ReleaseCustomizationTarget을 추가해 해당 컴포넌트가 등록한 적용 대상만 분리하고, 수신 중인 다운로드는 끝까지 받아 캐시에 남기도록 했습니다. bPresentationBinding 플래그로 비소유 로비 캐릭터의 수명주기 콜백이 명시적 로비 바인딩을 지우지 못하게 막았습니다.",
+     "result": "로비 표시 액터가 사라져도, 같은 PlayerState를 이어서 표시할 Pawn이 캐시와 진행 중인 다운로드를 재사용합니다.",
      "code": {
       "file": "KCCustomizationNetworkComponent.cpp",
       "source": "PendingCustomizationTargets.Remove(TargetPlayerState);\n\n// 수신 중인 데이터는 끝까지 받아 캐시에 남깁니다. 로비 표시 액터가\n// 먼저 사라져도 이어서 생성된 플레이어 Pawn이 같은 데이터를 재사용합니다.\nif (ActiveCustomizationRequestPlayerState.Get() == TargetPlayerState)\n{\n\treturn;\n}\n\n// 아직 시작하지 않은 요청은 적용 대상이 없으므로 다음 바인딩 때 다시 요청합니다.\nPendingCustomizationRevisions.Remove(TargetPlayerState);\nTryStartNextCustomizationDownload();"
@@ -1133,11 +1604,41 @@ window.PORTFOLIO = {
     ]
    },
    "learnings": [
-    "큰 데이터는 바뀌었다는 사실만 복제합니다.",
+    "클라이언트 입력은 서버에서 범위와 빈도, 대상까지 다시 검증합니다.",
+    "어빌리티는 시작보다 끝이 어렵습니다. 끊기는 모든 경로에서 종료가 보장되는지 봐야 합니다.",
+    "큰 데이터는 바뀌었다는 사실만 복제하고, 필요한 쪽이 받아 가게 합니다.",
     "실행마다 바뀌는 값은 정규화해야 같은 데이터로 인식됩니다.",
-    "메모리는 줄이기 전에 누가 필요한지부터 봅니다.",
-    "클라이언트 입력은 서버에서 범위와 빈도를 검증합니다."
-   ]
+    "메모리는 줄이기 전에 누가 필요한지부터 봅니다. 재지 않은 수치는 계산값이라고 적습니다."
+   ],
+   "more": {
+    "title": "그 밖에 맡은 작업",
+    "groups": [
+     {
+      "title": "플레이어",
+      "items": [
+       "캡슐형 캐릭터 구성과 팀 ID에 따른 머터리얼 변경",
+       "도구 타격·피격·아이템 드는 애니메이션 연결",
+       "감정표현 순차 재생, 대시 뒤 경직 조정"
+      ]
+     },
+     {
+      "title": "로비 · 커스터마이징",
+      "items": [
+       "로비 커스터마이징 화면 배치와 편집 흐름",
+       "편집 중 닉네임 위젯 가리기, 슬롯 이동 방어",
+       "패키징 빌드에서만 나는 커스터마이징 오류 수정"
+      ]
+     },
+     {
+      "title": "사운드 · 도구",
+      "items": [
+       "대시 효과음과 거리 감쇠, 전투 BGM과 결과 효과음",
+       "아이템 아이콘 생성기 플러그인 도입",
+       "대시·커스터마이징 저장·네트워크 자동 검사 작성"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "bastatia-furniture",

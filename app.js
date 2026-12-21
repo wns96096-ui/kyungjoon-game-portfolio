@@ -171,8 +171,10 @@
   }
 
   function renderArchitecture(a) {
+    const title = id => a.nodes.find(n => n.id === id)?.title ?? id;
+    const rows = Math.max(...a.nodes.map(n => n.row ?? 1));
     return `<section class="sec wrap" id="architecture">
-      ${sectionHead('Architecture', a.title)}
+      ${sectionHead('Architecture', a.title, a.lead)}
       <div class="arch">
         <ol class="arch-notes">${a.notes.map(n => `<li>
           <h3>${esc(n.title)}</h3>
@@ -180,15 +182,47 @@
           <p><b>해결</b>${esc(n.solution)}</p>
         </li>`).join('')}</ol>
         <div class="arch-board">
-          <div class="arch-grid">${a.nodes.map(n => `<div class="node node-${n.owner}">
-            <small>${esc(n.cls)}</small><strong>${esc(n.title)}</strong><span>${esc(n.desc)}</span>
-            <em class="visually-hidden">${OWNER[n.owner]}</em>
-          </div>`).join('')}</div>
-          <p class="legend"><span class="lg lg-me"></span>주로 구현 <span class="lg lg-part"></span>일부 구현 <span class="lg lg-team"></span>팀원 구현</p>
+          <div class="arch-grid" style="--rows:${rows}">
+            ${a.nodes.map(n => `<div class="node node-${n.owner}" data-node="${esc(n.id)}" style="grid-column:${n.col};grid-row:${n.row}">
+              <small class="node-tab">${esc(n.cls)}</small><strong>${esc(n.title)}</strong><span>${esc(n.desc)}</span>
+              <em class="visually-hidden">${OWNER[n.owner]}</em>
+            </div>`).join('')}
+            <svg class="arch-lines" aria-hidden="true"></svg>
+            ${(a.edges ?? []).map((e, i) => `<span class="arch-label" data-edge="${i}">${esc(e.label)}</span>`).join('')}
+          </div>
+          ${a.edges?.length ? `<ul class="arch-links">${a.edges.map(e => `<li><b>${esc(title(e.from))}</b> → <b>${esc(title(e.to))}</b><span>${esc(e.label)}</span></li>`).join('')}</ul>` : ''}
+          <p class="legend"><span class="lg lg-me"></span>주로 구현 ${a.nodes.some(n => n.owner === 'part') ? '<span class="lg lg-part"></span>일부 구현 ' : ''}<span class="lg lg-team"></span>팀원 구현</p>
           <p class="arch-foot">${esc(a.foot ?? '커밋 기록 기준으로 구분했습니다. 구현에는 AI 코딩 도구를 활용했고, 구조 설계와 규칙 결정, 실제 동작·성능 검증을 직접 맡았습니다.')}</p>
         </div>
       </div>
     </section>`;
+  }
+
+  /* 구조도 화살표: 노드의 실제 위치를 읽어 점선과 라벨을 그린다 */
+  function drawArchitecture(a) {
+    const grid = projectPage.querySelector('.arch-grid');
+    const svg = grid?.querySelector('.arch-lines');
+    if (!grid || !svg || !a.edges?.length) return;
+    const box = grid.getBoundingClientRect();
+    const rect = id => {
+      const r = grid.querySelector(`[data-node="${id}"]`)?.getBoundingClientRect();
+      return r && {l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top, cx: (r.left + r.right) / 2 - box.left, cy: (r.top + r.bottom) / 2 - box.top};
+    };
+    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    let out = '<defs><marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="#111" stroke-width="1.6"/></marker></defs>';
+    a.edges.forEach((e, i) => {
+      const f = rect(e.from), t = rect(e.to);
+      if (!f || !t) return;
+      let x1, y1, x2, y2;
+      if (t.l >= f.r) { x1 = f.r; x2 = t.l; y1 = y2 = Math.max(f.t, t.t) + Math.min(f.b - f.t, t.b - t.t) / 2; if (f.b < t.t || t.b < f.t) { y1 = f.cy; y2 = t.cy; } }
+      else if (f.l >= t.r) { x1 = f.l; x2 = t.r; y1 = y2 = Math.max(f.t, t.t) + Math.min(f.b - f.t, t.b - t.t) / 2; if (f.b < t.t || t.b < f.t) { y1 = f.cy; y2 = t.cy; } }
+      else if (t.t >= f.b) { y1 = f.b; y2 = t.t; x1 = x2 = (Math.max(f.l, t.l) + Math.min(f.r, t.r)) / 2; }
+      else { y1 = f.t; y2 = t.b; x1 = x2 = (Math.max(f.l, t.l) + Math.min(f.r, t.r)) / 2; }
+      out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#arch-arrow)"${e.both ? ' marker-start="url(#arch-arrow)"' : ''}/>`;
+      const label = grid.querySelector(`[data-edge="${i}"]`);
+      if (label) { label.style.left = `${(x1 + x2) / 2}px`; label.style.top = `${(y1 + y2) / 2}px`; }
+    });
+    svg.innerHTML = out;
   }
 
   function renderFeature(f, i) {
@@ -200,7 +234,7 @@
         <div class="step"><h4><span>01</span>목표</h4><p>${esc(f.goal)}</p></div>
         <div class="step"><h4><span>02</span>설계 · 구현</h4><p>${esc(f.design)}</p></div>
         <div class="step"><h4><span>03</span>결과</h4><p>${esc(f.result)}</p></div>
-        ${f.links?.length ? `<p class="feature-links">${f.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">▶ ${esc(l.label)} ↗</a>`).join('')}</p>` : ''}
+        ${f.links?.length ? `<p class="feature-links">${f.links.map(l => l.internal ? `<a href="${esc(l.url)}">${esc(l.label)} →</a>` : `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">▶ ${esc(l.label)} ↗</a>`).join('')}</p>` : ''}
       </div>
       ${visual ? `<div class="feature-visual${(f.images?.length ?? 0) >= 3 ? ' many' : ''}">${visual}</div>` : ''}
     </article>`;
@@ -251,6 +285,7 @@
     if (p.uiEvolution) navItems.push(['ui-evolution', 'UI 개편']);
     navItems.push(['features', 'Features']);
     if (p.troubleshooting?.length) navItems.push(['troubleshooting', 'Troubleshooting']);
+    if (p.more) navItems.push(['more', '그 밖의 작업']);
     if (p.planning) navItems.push(['planning', '기획']);
     navItems.push(['learnings', 'Learnings']);
 
@@ -260,6 +295,11 @@
         <summary><span class="case-label">${esc(c.label)}</span><span class="case-title">${esc(c.title)}</span></summary>
         <div class="case-body">${renderComparison(c)}</div>
       </details>`).join('')}</div>
+    </section>` : '';
+
+    const more = p.more ? `<section class="sec wrap" id="more">
+      ${sectionHead('More', p.more.title, p.more.body)}
+      <div class="more-grid">${p.more.groups.map(g => `<div class="more"><h3>${esc(g.title)}</h3><ul>${g.items.map(it => `<li>${esc(it)}</li>`).join('')}</ul></div>`).join('')}</div>
     </section>` : '';
 
     const planning = p.planning ? `<section class="sec wrap" id="planning">
@@ -286,6 +326,7 @@
         ${sectionHead('Troubleshooting', '문제 해결')}
         ${p.troubleshooting.map(renderTrouble).join('')}
       </section>` : ''}
+      ${more}
       ${planning}
       <section class="sec wrap" id="learnings">
         ${sectionHead('Learnings', '배운 점')}
@@ -296,6 +337,11 @@
       ${renderNext(p)}`;
     renderMedia(p.media.findIndex(m => m.src || m.image));
     watchSubnav();
+    const redraw = () => drawArchitecture(p.architecture);
+    redraw();
+    addEventListener('resize', redraw);
+    document.fonts?.ready.then(redraw);
+    setTimeout(redraw, 600);
   }
 
   function watchSubnav() {
