@@ -169,7 +169,7 @@ window.PORTFOLIO = {
       "label": "의뢰",
       "title": "방금 받은 의뢰의 목표를 같은 목록에서 확인",
       "format": "68:55",
-      "body": "예전에는 의뢰를 수락하자마자 다른 탭으로 옮겨 가서 목표를 다시 찾아야 했습니다. 새로 받을 의뢰와 이미 맡은 의뢰를 한 목록에 모았습니다. 두 화면은 같은 의뢰를 받기 직전입니다.",
+      "body": "예전에는 의뢰를 수락하자마자 다른 탭으로 옮겨 가서 목표를 다시 찾아야 했습니다. 새로 받을 의뢰와 이미 맡은 의뢰를 한 목록에 모았습니다. 개편 후 화면은 의뢰를 수락한 뒤의 모습입니다.",
       "before": [
        {
         "title": "수락 전과 진행 중을 다른 탭에 표시",
@@ -181,10 +181,11 @@ window.PORTFOLIO = {
       ],
       "after": {
        "title": "현재 의뢰와 완료 기록으로 구분",
-       "date": "11월 30일 · 위젯 검증",
-       "image": "assets/pado-quest-after.webp",
-       "alt": "같은 의뢰 화면 왼쪽의 탭이 현재와 완료 두 개로 정리돼 있다.",
-       "body": "‘현재’에 받을 의뢰와 진행 중인 의뢰가 함께 남습니다. 끝낸 의뢰만 ‘완료’에서 확인합니다."
+       "date": "최종 빌드 · 12월",
+       "image": "assets/pado-quest-final.webp",
+       "thumbnail": "assets/pado-quest-final-detail.webp",
+       "alt": "의뢰 화면 왼쪽 탭이 현재와 완료 두 개이고, 진행 중인 의뢰의 목표에 0/2와 2개 부족이 표시된다.",
+       "body": "‘현재’에 받을 의뢰와 진행 중인 의뢰가 함께 남습니다. 수락한 의뢰는 목표별 보유량과 부족한 수량, 제출할 수 없는 이유가 같은 자리에 보입니다."
       }
      },
      {
@@ -251,18 +252,18 @@ window.PORTFOLIO = {
       ],
       "after": {
        "title": "빈 칸은 윤곽으로, 잔탄은 무기 옆에",
-       "date": "11월 24일 · 우측 하단 확대",
-       "image": "assets/pado-ui-current.webp",
-       "thumbnail": "assets/pado-hud-slots-after.webp",
-       "alt": "오른쪽 아래 빈 칸은 반투명하며 선택한 무기 옆에 잔탄 12와 예비탄 66이 표시된다.",
-       "body": "빈 칸 너머로 바닥이 보이고, 선택한 권총 왼쪽에 장전된 12발과 예비탄 66발이 함께 표시됩니다."
+       "date": "최종 빌드 · 12월 · 우측 하단 확대",
+       "image": "assets/pado-hud-enemy.webp",
+       "thumbnail": "assets/pado-hud-slots-final.webp",
+       "alt": "오른쪽 아래 빈 칸은 윤곽만 있고 선택한 무기 옆에 잔탄 24와 예비탄 13이 표시된다.",
+       "body": "빈 칸 너머로 바닥이 보이고, 선택한 무기 왼쪽에 장전된 24발과 예비탄 13발이 함께 표시됩니다."
       }
      },
      {
       "id": "map",
       "label": "현장 지도",
-      "title": "지도를 열면 내 위치 주변부터 보이도록",
-      "body": "플레이 중 길을 찾으려고 지도를 열면 전체 지역과 여러 정보가 한꺼번에 보였습니다. 열자마자 주변 골목을 볼 수 있게 하고, 의뢰와 기호 설명은 필요할 때 펼치도록 했습니다.",
+      "title": "지도를 가리던 패널은 접고, 구역 이름과 탈출구를 지도 위에",
+      "body": "플레이 중 길을 찾으려고 지도를 열면 의뢰 목록과 범례가 지도를 가렸습니다. 의뢰와 범례는 필요할 때 펼치게 하고, 구역 이름과 탈출구는 지도 위에 직접 적었습니다.",
       "before": [
        {
         "title": "넓은 지도 위를 덮는 정보 패널",
@@ -273,11 +274,11 @@ window.PORTFOLIO = {
        }
       ],
       "after": {
-       "title": "주변부터 보고 전체 지도로 전환",
-       "date": "11월 27일 · 지도 위젯 검증",
-       "image": "assets/pado-raid-map-after.webp",
-       "alt": "가까운 골목과 건물 배치가 보이고 위쪽에는 접힌 의뢰와 범례, 아래에는 내 위치와 전체 지도 버튼이 있다.",
-       "body": "내 주변을 먼저 보고, 더 넓은 길을 찾을 때 ‘전체 지도’를 누릅니다."
+       "title": "구역 이름이 적힌 전체 지도에서 시작",
+       "date": "최종 빌드 · 12월",
+       "image": "assets/pado-raid-map-final.webp",
+       "alt": "도시 전체 지도 위에 구역 이름과 탈출구 표식, 내 위치 화살표가 있고 의뢰와 범례는 접혀 있다.",
+       "body": "레이드에서 처음 열면 탈출구가 모두 보이는 전체 지도가 뜨고, 다음부터는 닫을 때 보던 위치와 배율로 열립니다. ‘내 위치’를 누르면 내 화살표로 돌아옵니다."
       }
      },
      {
@@ -533,7 +534,13 @@ window.PORTFOLIO = {
       "file": "PDRaidHUDEquipment.cpp",
       "source": "void ShowIfChanged(UWidget* Widget, bool bVisible)\n{\n\tconst auto Visibility = bVisible\n\t\t? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed;\n\tif (Widget && Widget->GetVisibility() != Visibility)\n\t\tWidget->SetVisibility(Visibility);\n}\n\nvoid SetCountIfChanged(UTextBlock* Widget, TOptional<int32>& Displayed, int32 Count)\n{\n\tif (!Widget || (Displayed.IsSet() && Displayed.GetValue() == Count)) return;\n\tSetTextIfChanged(Widget, FText::AsNumber(Count));\n\tDisplayed = Count;\n}"
      },
-     "summary": "값이 바뀔 때만 갱신해 HUD 갱신 CPU 시간 71~76% 감소"
+     "summary": "값이 바뀔 때만 갱신해 HUD 갱신 CPU 시간 71~76% 감소",
+     "images": [
+      {
+       "src": "assets/pado-hud-final.webp",
+       "alt": "무기를 들지 않은 레이드 HUD. 상단 방위, 상자 열기 안내, 지도와 플래시라이트 키 안내, 윤곽만 남은 빈 칸이 보인다."
+      }
+     ]
     },
     {
      "id": "station-flow",
@@ -545,7 +552,13 @@ window.PORTFOLIO = {
       "src": "assets/pado-station-after.webp",
       "alt": "원형 게이트 왼쪽에 의뢰, 오른쪽에 팀원 준비 상태와 목적지, 준비 버튼이 있는 정거장 홈"
      },
-     "summary": "걸어 다니며 하던 정비와 출격을 메뉴형 홈 한 화면으로"
+     "summary": "걸어 다니며 하던 정비와 출격을 메뉴형 홈 한 화면으로",
+     "images": [
+      {
+       "src": "assets/pado-result-final.webp",
+       "alt": "탈출 성공 결과 화면. 생존 시간과 처치 수, 가져온 물품, 정거장으로 복귀 버튼이 있다."
+      }
+     ]
     },
     {
      "id": "quest-eval",
@@ -557,7 +570,11 @@ window.PORTFOLIO = {
       "file": "PDQuestEvaluation.h",
       "source": "/** 값 스냅샷만 담는다. UI, 저장, RPC, 인벤토리 포인터는 갖지 않는다. */\nstruct FPDQuestGoalProgress\n{\n\tFName Id;\n\tint32 Current = 0;\n\tint32 Required = 0;\n\tbool bKnown = false;\n\tbool bMet = false;\n};\n\nstruct FPDQuestEvaluation\n{\n\tbool bAccepted = false;\n\tbool bCompleted = false;\n\tbool bGoalsMet = false;\n\tbool bReadyToSubmit = false;   // 조건과 보상 공간이 모두 맞음\n\tbool bCanSubmit = false;       // 지금 열린 상인까지 고려\n\tEPDQuestBlockReason Reason = EPDQuestBlockReason::UnknownQuest;\n\tTArray<FPDQuestGoalProgress> Goals;        // 상인·지도·알림이 같은 배열을 읽음\n\tFPDInventoryServiceTransaction Submission; // 서버 제출이 그대로 반영\n};"
      },
-     "summary": "서버와 상인·지도·알림이 같은 판정을 읽어 화면과 결과가 어긋나지 않게"
+     "summary": "서버와 상인·지도·알림이 같은 판정을 읽어 화면과 결과가 어긋나지 않게",
+     "image": {
+      "src": "assets/pado-quest-final.webp",
+      "alt": "진행 중인 의뢰의 목표에 현재량 0/2와 부족 수량, 제출 불가 사유가 표시된 의뢰 화면"
+     }
     },
     {
      "id": "ui-theme",
@@ -597,7 +614,7 @@ window.PORTFOLIO = {
      "id": "video-mocap",
      "title": "직접 찍은 영상으로 만든 회복·투척 동작",
      "goal": "수류탄은 갈고리 시전 동작을 임시로 빌려 쓰고 있었고, 회복 아이템은 쓰는 동안 아무 동작이 없었습니다. 팀에 애니메이터가 없어, 맞는 동작을 직접 만들어야 했습니다.",
-     "design": "동작을 직접 연기해 촬영하고, 영상에서 추출한 모션을 플레이어 스켈레톤용 시퀀스와 몽타주로 만들었습니다(수류탄 견착·투척, 붕대, 회복 주사). 붕대는 회복 아이템이 주사로 바뀌면서 빠져, 최종 빌드에는 수류탄과 회복 주사 두 가지가 들어갔습니다. 회복 주사는 상체 슬롯에만 재생해 걸으면서 써도 다리는 걷는 동작을 유지합니다. 팀원이 만든 시간 행동 어빌리티(PDGA_TimedAction)에 재생 규칙을 더해, 사용 시간이 연구로 줄어도 동작이 딱 한 번 재생되도록 재생률을 사용 시간에 맞추고, 서버 전용 행동이라 캐릭터의 애니메이션 상태로 모든 화면에 전달합니다. 다 쓴 주사기는 노티파이 구간에서 손 위치의 물리 사본으로 던집니다.",
+     "design": "동작을 직접 연기해 촬영하고, 영상에서 추출한 모션을 플레이어 스켈레톤용 시퀀스와 몽타주로 만들었습니다(수류탄 견착·투척, 붕대, 회복 주사). 붕대는 손이 겹치고 뚫리는 문제가 계속 남아, 주사를 꽂는 동작으로 바꾸고 아이템도 회복 주사로 교체했습니다. 최종 빌드에는 수류탄과 회복 주사 두 가지가 들어갔습니다. 회복 주사는 상체 슬롯에만 재생해 걸으면서 써도 다리는 걷는 동작을 유지합니다. 팀원이 만든 시간 행동 어빌리티(PDGA_TimedAction)에 재생 규칙을 더해, 사용 시간이 연구로 줄어도 동작이 딱 한 번 재생되도록 재생률을 사용 시간에 맞추고, 서버 전용 행동이라 캐릭터의 애니메이션 상태로 모든 화면에 전달합니다. 다 쓴 주사기는 노티파이 구간에서 손 위치의 물리 사본으로 던집니다.",
      "result": "플레이해 보고 구간별로 다시 맞췄습니다. 수류탄은 손을 떠나는 순간을 0.767초에서 0.317초로 앞당겼고, 회복 주사는 바늘이 들어가는 순간(동작의 29% 지점)에 소리가 나도록 노티파이를 옮겼습니다.",
      "code": {
       "file": "PDGA_TimedAction.cpp",
@@ -621,7 +638,7 @@ window.PORTFOLIO = {
        "src": "assets/mocap-bandage.mp4",
        "poster": "assets/mocap-bandage.webp",
        "alt": "붕대 감는 동작을 직접 연기한 영상과 게임 캐릭터에 적용한 결과 비교",
-       "caption": "붕대 사용 동작(11월 제작). 회복 아이템이 주사로 바뀌어 최종 빌드에는 쓰지 않습니다."
+       "caption": "붕대 사용 동작(11월 제작). 손이 겹치고 뚫리는 문제로 회복 주사 동작으로 바꿔, 최종 빌드에는 쓰지 않습니다."
       }
      ]
     },
@@ -723,10 +740,10 @@ window.PORTFOLIO = {
     },
     {
      "id": "hitch",
-     "title": "적을 처치할 때마다 1.7~3.5초 멈춤",
-     "metric": "1.7~3.5초 → 0",
-     "metricLabel": "처치 순간 멈춤 (에디터에서 확인)",
-     "problem": "적을 처치하는 순간마다 게임이 1.7~3.5초 멈췄습니다.",
+     "title": "적을 처치할 때마다 게임이 멈춤",
+     "metric": "멈춤 → 없음",
+     "metricLabel": "체감으로 발견 · 에디터에서 확인",
+     "problem": "적을 처치하는 순간마다 게임이 눈에 띄게 멈췄습니다. 플레이 중 체감으로 발견해 원인 조사를 시작했습니다. 조사 기록에는 1.7~3.5초로 남아 있지만 직접 계측한 값은 아닙니다.",
      "cause": "의뢰의 처치 목표 판정이 처치마다 대상 블루프린트 클래스를 LoadSynchronous()로 동기 로드했습니다.",
      "fix": "이미 메모리에 있는 클래스만 확인하는 Get()으로 바꿨습니다. 메모리에 없는 클래스는 맵에 살아 있는 적일 수 없으므로 판정 결과는 같습니다.",
      "result": "판정 결과는 같고, 에디터에서 처치 순간 멈춤이 사라진 것을 확인했습니다. 패키징 빌드에서 시간을 따로 재지는 않았습니다.",
@@ -800,7 +817,7 @@ window.PORTFOLIO = {
        "성공·사망 결과 카드와 귀환 물품 정산 화면",
        "사망 뒤 관전 화면의 대상·전환 조작 안내 표시",
        "무기별 동적 조준점, 숨 참기 게이지",
-       "최종 보스 처치 뒤 엔딩 영상·크레딧으로 넘어가는 화면 전환 흐름 연결"
+       "제공받은 엔딩 영상·크레딧의 재생 흐름 연결(배속, 건너뛰기, 메인 화면 복귀)"
       ]
      },
      {
@@ -942,7 +959,7 @@ window.PORTFOLIO = {
     "거점 터미널·상점·중고거래·의뢰 화면과 규칙",
     "창고·작업대와 인벤토리 연동, 아이템 이동",
     "이벤트 기반 의뢰 진행과 후속 해금, 팀 세이브에 넣는 의뢰 진행 스냅샷",
-    "DataTable·구글 시트 기반 제작·의뢰 데이터",
+    "DataTable 기반 제작·의뢰 데이터 구성",
     "아이템 아이콘 자동 생성 에디터 도구"
    ],
    "stats": [
@@ -958,7 +975,7 @@ window.PORTFOLIO = {
     },
     {
      "value": "에디터 도구",
-     "label": "아이콘 생성 · 구글 시트 파서",
+     "label": "아이템 아이콘 자동 생성",
      "href": "#feature-icon-tool"
     }
    ],
@@ -983,7 +1000,7 @@ window.PORTFOLIO = {
      {
       "title": "DataTable 기반 제작·의뢰 데이터",
       "problem": "레시피와 의뢰 연결 정보를 코드에 고정하면 콘텐츠 추가 시 수정 범위가 커집니다.",
-      "solution": "레시피와 의뢰 조건을 DataTable로 관리하고, 오픈소스 구글 시트 로더 플러그인에 의뢰·레시피 파서를 붙여 시트에서 바로 가져오게 했습니다."
+      "solution": "레시피와 의뢰 조건을 DataTable로 관리합니다. 표는 다른 사람이 만든 구글 시트 로더 플러그인을 가져와 시트에서 불러왔습니다."
      }
     ],
     "nodes": [
@@ -1047,7 +1064,7 @@ window.PORTFOLIO = {
       "row": 3,
       "cls": "ProjectFTEditor",
       "title": "에디터 도구",
-      "desc": "아이콘 자동 생성, 구글 시트 로더",
+      "desc": "아이템 아이콘 자동 생성",
       "owner": "me"
      },
      {
@@ -1155,7 +1172,7 @@ window.PORTFOLIO = {
      "title": "게임 이벤트로 진행되는 의뢰 조건",
      "goal": "아이템을 가져오는 의뢰만으로는 반복 플레이가 단조로웠습니다. 매대를 부수거나, 신고당하지 않고 탈출하거나, 물건을 제작하는 것 같은 행동을 조건으로 쓰되, 의뢰가 늘어날 때마다 각 시스템 코드를 고치고 싶지 않았습니다.",
      "design": "의뢰 조건을 이벤트 태그·필요 횟수·아이템 필터로 정의했습니다(FFTQuestConditionStruct). UFTObjectiveSubsystem이 팀이 쓰던 GameplayMessage 채널 23종(제작·구매·훔치기·신고·체포·탈출 등)을 구독하고, 메시지가 오면 진행 중인 의뢰의 조건만 올립니다. 매 프레임 오는 게이지 변경 메시지는 일부러 구독하지 않았습니다.",
-     "result": "새 의뢰는 시트에 행을 추가하고 이벤트 태그만 고르면 됩니다. 제작·구매처럼 한 번에 여러 개를 얻는 행동은 수량만큼 진행됩니다.",
+     "result": "새 의뢰는 표에 행을 추가하고 이벤트 태그만 고르면 됩니다. 제작·구매처럼 한 번에 여러 개를 얻는 행동은 수량만큼 진행됩니다.",
      "image": {
       "src": "assets/ft-shot-shelf.webp",
       "alt": "마트 선반을 뒤지는 고양이와 왼쪽의 의뢰 목표 표시"
@@ -1238,7 +1255,6 @@ window.PORTFOLIO = {
      {
       "title": "데이터 도구",
       "items": [
-       "오픈소스 구글 시트 로더 플러그인 도입, 의뢰·레시피·회복 아이템 표 파서 작성",
        "아이템 메시·아이콘 자동 임포트 스크립트",
        "상점 상품과 중고거래 글을 아이템 데이터에서 생성"
       ]
@@ -1595,7 +1611,7 @@ window.PORTFOLIO = {
      "title": "외형 멀티플레이 동기화 최적화",
      "goal": "저장한 그림이 다른 참가자의 로비와 경기장에서도 똑같이 보여야 했습니다. 그림 데이터는 한 번에 보내기에는 크고, 여섯 명이 서로의 외형을 받아야 합니다.",
      "design": "구조(Revision·Hash 복제 + 32KB 청크와 ACK 전송)는 Codex 제안을 바탕으로 했습니다. 저는 그 위에서 단계별로 최적화했습니다. 전체 복사를 MoveTemp 이동으로 바꾸고, 서버 다운로드는 수신자마다 버퍼를 복제하지 않고 PlayerState의 검증된 데이터를 참조합니다. PlayerState 교체와 심리스 트래블 때 임시 버퍼와 캐시를 정리하고, 편집 기록은 16개·16MiB로 상한을 뒀습니다.",
-     "result": "저장하면 다른 화면에도 같은 외형이 나타납니다. 앞 청크의 ACK를 받은 뒤 다음 청크를 보내 ReliableBufferOverflow가 나지 않게 했습니다. 청크 크기나 순서가 맞지 않는 업로드는 서버가 중단시킵니다.",
+     "result": "저장하면 다른 참가자 화면에도 같은 외형이 나타나는 것을 멀티플레이 테스트에서 확인했습니다. 앞 청크의 ACK를 받은 뒤 다음 청크를 보내 ReliableBufferOverflow가 나지 않게 했습니다. 청크 크기나 순서가 맞지 않는 업로드는 서버가 중단시킵니다.",
      "image": {
       "src": "assets/kc-lobby-after-save.webp",
       "alt": "파란 팀 로비에서 빨간 캐릭터의 검은 앞치마와 별 모양 눈이 보이는 화면"
