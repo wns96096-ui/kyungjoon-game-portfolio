@@ -317,11 +317,11 @@ window.PORTFOLIO = {
    "env": "Unreal Engine 5.8 · C++ · UMG(MVVM)",
    "roles": [
     "팀장·PM, 개발 중반까지 전체 기획",
-    "정거장·인벤토리·상점·제작·연구·의뢰 등 게임 UI 전반",
+    "정거장·인벤토리·상점·제작·연구·의뢰 등 게임 UI 전반(중반에 넘겨받아 개편)",
     "레이드 HUD·지도·결과 화면과 갱신 비용 최적화",
     "의뢰 판정, 인벤토리 명령, 전리품 배치 규칙",
     "영상 모션캡처로 회복·투척 동작 제작",
-    "튜토리얼·메인 메뉴와 패키징 빌드 마감"
+    "튜토리얼 진행 시스템, 메인 메뉴 개편, 패키징 빌드 마감"
    ],
    "stats": [
     {
@@ -335,8 +335,8 @@ window.PORTFOLIO = {
      "href": "#trouble-hud"
     },
     {
-     "value": "843 / 1,762",
-     "label": "내 커밋 / 팀 전체(최다)"
+     "value": "715 / 1,356",
+     "label": "내 커밋 / 팀 전체 (병합 제외, 팀 내 최다)"
     }
    ],
    "architecture": {
@@ -507,8 +507,8 @@ window.PORTFOLIO = {
      "id": "inventory-commands",
      "title": "보관함이 달라도 같은 계획·검증·반영 경로로",
      "goal": "가방·장비·창고·상자·시체마다 버리기, 나누기, 장착 처리가 따로 구현되어 있어, 공간이 모자랄 때 일부만 옮겨지거나 물건이 사라질 수 있었습니다. 어느 보관함에서 실행해도 전부 되거나 전부 안 되게 만드는 것이 목표였습니다.",
-     "design": "서버가 현재 상태의 사본(Plan)에 먼저 적용해 보고, 장비 안의 수납품과 넘친 물건까지 모두 들어갈 때만 인벤토리와 휴지통을 함께 반영(Commit)합니다. 요청에 담긴 기대 아이템 ID·수량이 다르면 오래된 요청으로 거절합니다. 의뢰 제출은 가방 → 창고 → 안전 주머니 순으로 소모하고, 보상 공간 미리보기와 실제 반영이 같은 계획을 씁니다.",
-     "result": "공간 부족·오래된 요청·닫힌 보관함에서는 아무것도 바뀌지 않고 사유만 화면에 돌아옵니다. 정거장 버리기와 인벤토리 서버 회귀 검사 170개가 통과했습니다.",
+     "design": "팀원이 만든 서버 인벤토리의 계획 후 반영 방식을 정거장 버리기와 창고·상자·시체 명령까지 넓혔습니다. 서버가 현재 상태의 사본(Plan)에 먼저 적용해 보고, 장비 안의 수납품과 넘친 물건까지 모두 들어갈 때만 인벤토리와 휴지통을 함께 반영(Commit)합니다. 요청에 담긴 기대 아이템 ID·수량이 다르면 오래된 요청으로 거절합니다. 의뢰 제출은 가방 → 창고 → 안전 주머니 순으로 소모하고, 보상 공간 미리보기와 실제 반영이 같은 계획을 씁니다.",
+     "result": "공간 부족·오래된 요청·닫힌 보관함에서는 아무것도 바뀌지 않고 사유만 화면에 돌아옵니다. 정거장 버리기 경로를 포함한 기능 검사 170개가 통과했습니다.",
      "image": {
       "src": "assets/pado-inventory-direct-sale.webp",
       "alt": "창고와 장비·가방 두 패널로 나뉜 인벤토리 화면"
@@ -553,10 +553,6 @@ window.PORTFOLIO = {
      "goal": "의뢰를 낼 수 있는지를 상인 버튼, NPC 이름표, 지도, 저널, 진행 알림, 서버 제출이 각자 계산했습니다. 화면에는 완료 가능으로 보이는데 서버가 거절하는 일이 생겨, 판정을 하나로 모아야 했습니다.",
      "design": "PDQuestEvaluation이 의뢰 하나의 목표별 현재량·요구량, 제출 가능 여부, 보상 공간, 불가 사유를 한 결과로 만듭니다. 서버 제출은 같은 판정에서 만든 거래를 그대로 반영하고, 거절 사유(QuestBlockReason)는 소유 클라이언트에 전달합니다. 보스 처치는 마지막 한 발과 상관없이 같은 레이드 파티 전원에게 인정되게 했습니다.",
      "result": "상인·지도·저널·알림이 같은 목표 배열을 읽어 화면마다 진행도가 어긋나지 않습니다. 공통 판정 도입 뒤 통합 회귀 검사 411개가 통과했습니다.",
-     "image": {
-      "src": "assets/pado-quest-after.webp",
-      "alt": "같은 의뢰 화면 왼쪽의 탭이 현재와 완료 두 개로 정리돼 있다."
-     },
      "code": {
       "file": "PDQuestEvaluation.h",
       "source": "/** 값 스냅샷만 담는다. UI, 저장, RPC, 인벤토리 포인터는 갖지 않는다. */\nstruct FPDQuestGoalProgress\n{\n\tFName Id;\n\tint32 Current = 0;\n\tint32 Required = 0;\n\tbool bKnown = false;\n\tbool bMet = false;\n};\n\nstruct FPDQuestEvaluation\n{\n\tbool bAccepted = false;\n\tbool bCompleted = false;\n\tbool bGoalsMet = false;\n\tbool bReadyToSubmit = false;   // 조건과 보상 공간이 모두 맞음\n\tbool bCanSubmit = false;       // 지금 열린 상인까지 고려\n\tEPDQuestBlockReason Reason = EPDQuestBlockReason::UnknownQuest;\n\tTArray<FPDQuestGoalProgress> Goals;        // 상인·지도·알림이 같은 배열을 읽음\n\tFPDInventoryServiceTransaction Submission; // 서버 제출이 그대로 반영\n};"
@@ -567,7 +563,7 @@ window.PORTFOLIO = {
      "id": "ui-theme",
      "title": "공용 테마와 위젯 블루프린트가 주인인 디자인",
      "goal": "화면마다 색이 하드코딩되어 있고 C++가 크기와 연출 수치를 덮어써, 디자이너에서 고친 화면이 실행하면 되돌아갔습니다. 11개 화면을 한 사람이 빠르게 고치려면 디자인을 한 곳에서 바꿀 수 있어야 했습니다.",
-     "design": "PDUITheme에 역할별 팔레트(기본 버튼, 밝은 면·어두운 면, 선택 테두리, HUD 슬롯)를 두고 PDButtonBase와 CommonUI 스타일이 이를 읽게 했습니다. 배치·화면 배율·연출 수치는 위젯 블루프린트가 갖고, 코드는 지정이 없을 때만 공용 값을 씁니다. 진행 바(UPDProgressBar)와 키 안내(UPDKeyHintWidget)는 공용 부품으로 만들었습니다.",
+     "design": "이전 UI 담당 팀원이 만든 공용 테마(PDUITheme)를 역할별 팔레트(기본 버튼, 밝은 면·어두운 면, 선택 테두리, HUD 슬롯)로 다시 정리하고 PDButtonBase와 CommonUI 스타일이 이를 읽게 했습니다. 배치·화면 배율·연출 수치는 위젯 블루프린트가 갖고, 코드는 지정이 없을 때만 공용 값을 씁니다. 진행 바(UPDProgressBar)와 키 안내(UPDKeyHintWidget)는 공용 부품으로 만들었습니다.",
      "result": "강조색을 줄인 무채색 테마로 바꿀 때 화면별 수정 없이 팔레트만 고쳤습니다. 호버 크기, 저해상도 메뉴, 공용 슬롯 색 연결은 UI 회귀 검사로 확인합니다.",
      "images": [
       {
@@ -585,7 +581,7 @@ window.PORTFOLIO = {
      "id": "loot-points",
      "title": "레이드마다 달라지는 상자 위치와 지켜지는 총량",
      "goal": "상자가 고정 위치에 놓여 두 번째 판부터는 동선이 같아졌습니다. 위치와 내용물은 매번 달라지되, 지역 전체에 풀리는 물자 총량은 기획한 값에서 벗어나지 않게 해야 했습니다.",
-     "design": "레벨에 후보 지점 300여 개를 두고 인원별 개수(1~4인 110/140/170/200개)만큼 추첨합니다. 보장 지점을 먼저 넣고, 나머지는 섞은 뒤 최소 간격(4m)을 지키며 고릅니다. 내용물은 구역 총량을 무작위 묶음으로 나누고, 탄약은 탄창 용량의 배수로만 나눕니다. 지형과 겹치면 3~22cm 비켜 놓고 안 되면 예비 지점으로 바꿉니다.",
+     "design": "팀원이 만든 서버 상자 배치 컴포넌트를 넓혀, 레벨에 후보 지점 300여 개를 두고 인원별 개수(1~4인 110/140/170/200개)만큼 추첨합니다. 보장 지점을 먼저 넣고, 나머지는 섞은 뒤 최소 간격(4m)을 지키며 고릅니다. 내용물은 구역 총량을 무작위 묶음으로 나누고, 탄약은 탄창 용량의 배수로만 나눕니다. 지형과 겹치면 3~22cm 비켜 놓고 안 되면 예비 지점으로 바꿉니다.",
      "result": "바스타티아 1인 플레이에서 110개가 모두 생성됐고(12개 비켜 놓음, 막힌 3곳은 지점 교체), 1~4인 × 시드 32개 검사에서 재료 총량이 보존됐습니다.",
      "image": {
       "src": "assets/pado-loot-prompt.webp",
@@ -601,7 +597,7 @@ window.PORTFOLIO = {
      "id": "video-mocap",
      "title": "직접 찍은 영상으로 만든 회복·투척 동작",
      "goal": "수류탄은 갈고리 시전 동작을 임시로 빌려 쓰고 있었고, 회복 아이템은 쓰는 동안 아무 동작이 없었습니다. 팀에 애니메이터가 없어, 맞는 동작을 직접 만들어야 했습니다.",
-     "design": "동작을 직접 연기해 촬영하고, 영상에서 추출한 모션을 플레이어 스켈레톤용 시퀀스와 몽타주로 만들었습니다(수류탄 견착·투척, 붕대, 회복 주사). 회복 주사는 상체 슬롯에만 재생해 걸으면서 써도 다리는 걷는 동작을 유지합니다. 사용 시간이 연구로 줄어도 동작이 딱 한 번 재생되도록 재생률을 사용 시간에 맞추고, 서버 전용 행동이라 캐릭터의 애니메이션 상태로 모든 화면에 전달합니다. 다 쓴 주사기는 노티파이 구간에서 손 위치의 물리 사본으로 던집니다.",
+     "design": "동작을 직접 연기해 촬영하고, 영상에서 추출한 모션을 플레이어 스켈레톤용 시퀀스와 몽타주로 만들었습니다(수류탄 견착·투척, 붕대, 회복 주사). 붕대는 회복 아이템이 주사로 바뀌면서 빠져, 최종 빌드에는 수류탄과 회복 주사 두 가지가 들어갔습니다. 회복 주사는 상체 슬롯에만 재생해 걸으면서 써도 다리는 걷는 동작을 유지합니다. 팀원이 만든 시간 행동 어빌리티(PDGA_TimedAction)에 재생 규칙을 더해, 사용 시간이 연구로 줄어도 동작이 딱 한 번 재생되도록 재생률을 사용 시간에 맞추고, 서버 전용 행동이라 캐릭터의 애니메이션 상태로 모든 화면에 전달합니다. 다 쓴 주사기는 노티파이 구간에서 손 위치의 물리 사본으로 던집니다.",
      "result": "플레이해 보고 구간별로 다시 맞췄습니다. 수류탄은 손을 떠나는 순간을 0.767초에서 0.317초로 앞당겼고, 회복 주사는 바늘이 들어가는 순간(동작의 29% 지점)에 소리가 나도록 노티파이를 옮겼습니다.",
      "code": {
       "file": "PDGA_TimedAction.cpp",
@@ -613,7 +609,7 @@ window.PORTFOLIO = {
        "src": "assets/mocap-grenade.mp4",
        "poster": "assets/mocap-grenade.webp",
        "alt": "수류탄 투척을 직접 연기한 영상과 게임 캐릭터에 적용한 결과 비교",
-       "caption": "수류탄 견착과 투척. 왼쪽은 직접 촬영한 영상(얼굴은 가렸습니다), 오른쪽은 같은 동작을 게임 캐릭터에 적용한 결과입니다."
+       "caption": "수류탄 견착과 투척. 왼쪽은 직접 촬영한 영상(얼굴과 배경은 가렸습니다), 오른쪽은 같은 동작을 게임 캐릭터에 적용한 결과입니다."
       },
       {
        "src": "assets/mocap-injector.mp4",
@@ -625,7 +621,7 @@ window.PORTFOLIO = {
        "src": "assets/mocap-bandage.mp4",
        "poster": "assets/mocap-bandage.webp",
        "alt": "붕대 감는 동작을 직접 연기한 영상과 게임 캐릭터에 적용한 결과 비교",
-       "caption": "붕대 사용 동작"
+       "caption": "붕대 사용 동작(11월 제작). 회복 아이템이 주사로 바뀌어 최종 빌드에는 쓰지 않습니다."
       }
      ]
     },
@@ -633,7 +629,7 @@ window.PORTFOLIO = {
      "id": "finishing",
      "title": "첫 실행부터 레이드까지 이어지는 튜토리얼과 메인 메뉴",
      "goal": "처음 실행한 사람이 설명 없이 조작을 배우고, 정거장을 거쳐 레이드까지 막힘없이 가야 했습니다. 대사와 음성은 마감 직전까지 바뀌기 때문에 레벨을 건드리지 않고 고칠 수 있어야 했습니다.",
-     "design": "UPDTutorialSubsystem이 PC 설정에 완료 기록을 두고 첫 실행에만 튜토리얼 맵으로 보냅니다. 무전 대사는 DataTable 행(자막·음성·키 안내·다음 줄 조건)으로 관리하고 트리거는 대사 ID만 가집니다. 키 안내는 플레이어가 재설정한 키를 그대로 보여 주고, 창 열기·퀵슬롯 등록·아이템 사용 같은 조건이 채워지면 다음 줄로 넘어갑니다. 메인 메뉴 배경은 정거장 3D 장면으로 바꿨습니다.",
+     "design": "UPDTutorialSubsystem이 PC 설정에 완료 기록을 두고 첫 실행에만 튜토리얼 맵으로 보냅니다. 무전 대사는 DataTable 행(자막·음성·키 안내·다음 줄 조건)으로 관리하고 트리거는 대사 ID만 가집니다. 키 안내는 플레이어가 재설정한 키를 그대로 보여 주고, 창 열기·퀵슬롯 등록·아이템 사용 같은 조건이 채워지면 다음 줄로 넘어갑니다. 튜토리얼 맵과 컷신은 팀원이 만들었고, 저는 진행 시스템·대사·HUD와 트리거 배치를 맡았습니다. 메인 메뉴는 팀원이 만든 화면의 배경을 정거장 3D 장면으로 바꾸고 튜토리얼 다시 하기를 넣었습니다.",
      "result": "패키징 빌드에서 튜토리얼 → 메인 메뉴 → 정거장 → 레이드가 이어집니다. 첫 실행 판정은 조건별 자동 검사로 확인하고, ESC 메뉴의 건너뛰기와 쓰러졌을 때 처음부터 다시 시작하는 흐름을 넣었습니다.",
      "images": [
       {
@@ -729,11 +725,11 @@ window.PORTFOLIO = {
      "id": "hitch",
      "title": "적을 처치할 때마다 1.7~3.5초 멈춤",
      "metric": "1.7~3.5초 → 0",
-     "metricLabel": "처치 순간 멈춤",
+     "metricLabel": "처치 순간 멈춤 (에디터에서 확인)",
      "problem": "적을 처치하는 순간마다 게임이 1.7~3.5초 멈췄습니다.",
      "cause": "의뢰의 처치 목표 판정이 처치마다 대상 블루프린트 클래스를 LoadSynchronous()로 동기 로드했습니다.",
      "fix": "이미 메모리에 있는 클래스만 확인하는 Get()으로 바꿨습니다. 메모리에 없는 클래스는 맵에 살아 있는 적일 수 없으므로 판정 결과는 같습니다.",
-     "result": "판정 결과는 같고, 처치 순간 멈춤이 사라졌습니다.",
+     "result": "판정 결과는 같고, 에디터에서 처치 순간 멈춤이 사라진 것을 확인했습니다. 패키징 빌드에서 시간을 따로 재지는 않았습니다.",
      "code": {
       "file": "PDServiceQuestObjectives.cpp",
       "source": "- if (... || !Enemy.IsA(Target->ActorClass.LoadSynchronous()) || ...) continue;\n+ if (!Target || Target->Type != EPDQuestObjectiveType::Kill\n+     || Target->ActorClass.IsNull()) continue;\n+ // 처치마다 대상 BP를 동기 로드하면 1.7~3.5초 멈춘다.\n+ // 메모리에 없는 클래스는 맵에 살아 있는 적일 수 없어 판정이 같다.\n+ const UClass* TargetClass = Target->ActorClass.Get();\n+ if (!TargetClass || !Enemy.IsA(TargetClass)\n+     || (Target->bPlacedActorOnly && PlacedId != Id)) continue;"
@@ -795,14 +791,14 @@ window.PORTFOLIO = {
    ],
    "more": {
     "title": "그 밖에 맡은 작업",
-    "body": "팀 커밋의 절반 가까이를 맡으면서 UI 밖의 일도 함께 했습니다. 커밋 기록에서 확인되는 것만 추렸습니다.",
+    "body": "팀 커밋의 절반가량(병합 제외 1,356개 중 715개)을 맡으면서 UI 밖의 일도 함께 했습니다. 커밋 기록에서 확인되는 것만 추렸습니다.",
     "groups": [
      {
       "title": "레이드 화면",
       "items": [
        "레이드 지도에 팀원 위치, 구역 이름, 의뢰 지점 표시",
        "성공·사망 결과 카드와 귀환 물품 정산 화면",
-       "사망 뒤 관전 대상 전환과 조작 안내",
+       "사망 뒤 관전 화면의 대상·전환 조작 안내 표시",
        "무기별 동적 조준점, 숨 참기 게이지",
        "최종 보스 처치 뒤 엔딩 영상·크레딧으로 넘어가는 화면 전환 흐름 연결"
       ]
@@ -828,7 +824,7 @@ window.PORTFOLIO = {
      {
       "title": "설정 · 입력",
       "items": [
-       "전체 화면 설정과 키 변경 화면",
+       "팀원이 만든 설정 화면을 전체 화면 구성으로 개편, 키 변경 배치 정리",
        "키 변경 입력을 소유 플레이어와 활성 창으로 제한",
        "패키지 화면 비율 16:9 제한",
        "촬영용 UI 전체 숨김 키"
@@ -945,7 +941,7 @@ window.PORTFOLIO = {
    "roles": [
     "거점 터미널·상점·중고거래·의뢰 화면과 규칙",
     "창고·작업대와 인벤토리 연동, 아이템 이동",
-    "이벤트 기반 의뢰 진행, 후속 해금, 저장·복원",
+    "이벤트 기반 의뢰 진행과 후속 해금, 팀 세이브에 넣는 의뢰 진행 스냅샷",
     "DataTable·구글 시트 기반 제작·의뢰 데이터",
     "아이템 아이콘 자동 생성 에디터 도구"
    ],
@@ -962,7 +958,7 @@ window.PORTFOLIO = {
     },
     {
      "value": "에디터 도구",
-     "label": "아이콘 생성 · 구글 시트 로더",
+     "label": "아이콘 생성 · 구글 시트 파서",
      "href": "#feature-icon-tool"
     }
    ],
@@ -987,7 +983,7 @@ window.PORTFOLIO = {
      {
       "title": "DataTable 기반 제작·의뢰 데이터",
       "problem": "레시피와 의뢰 연결 정보를 코드에 고정하면 콘텐츠 추가 시 수정 범위가 커집니다.",
-      "solution": "레시피와 의뢰 조건을 DataTable로 관리하고, 구글 시트에서 바로 가져오게 했습니다."
+      "solution": "레시피와 의뢰 조건을 DataTable로 관리하고, 오픈소스 구글 시트 로더 플러그인에 의뢰·레시피 파서를 붙여 시트에서 바로 가져오게 했습니다."
      }
     ],
     "nodes": [
@@ -1100,7 +1096,8 @@ window.PORTFOLIO = {
       "to": "quest",
       "label": "훔치기 · 신고 이벤트"
      }
-    ]
+    ],
+    "foot": "커밋 기록 기준으로 구분했습니다. 의뢰 서브시스템은 팀원이 만든 빈 클래스에서 시작해 로직을 구현했고, 세이브 파일 저장과 게임 흐름은 팀원이 맡았습니다. 구현에는 AI 코딩 도구를 활용했고, 규칙 결정과 실제 동작 확인을 직접 맡았습니다."
    },
    "features": [
     {
@@ -1145,7 +1142,7 @@ window.PORTFOLIO = {
      "id": "quest-chain",
      "title": "DataTable 기반 의뢰 해금과 저장·복원",
      "goal": "플레이어가 의뢰를 완료하면 다음 목표를 순서대로 받아야 했습니다. 의뢰별 요구 아이템과 보상, 다음 의뢰의 연결 정보를 게임 데이터로 관리하고, 게임을 껐다 켜도 진행이 남아야 했습니다.",
-     "design": "FTQuestStruct에 요구·보상 아이템과 NextQuestIDs, 해금할 상점 상품을 정의하고 DataTable로 관리했습니다. 완료 시 보상을 지급할 수 있는지 먼저 확인하고, 다음 ID를 UnlockQuest로 해금합니다. 상태 집합과 이벤트 진행 횟수는 세이브 스냅샷으로 저장하며, 복원할 때 사라진 ID와 바뀐 조건 배열은 현재 데이터에 맞춰 보정합니다.",
+     "design": "FTQuestStruct에 요구·보상 아이템과 NextQuestIDs, 해금할 상점 상품을 정의하고 DataTable로 관리했습니다. 완료 시 보상을 지급할 수 있는지 먼저 확인하고, 다음 ID를 UnlockQuest로 해금합니다. 상태 집합과 이벤트 진행 횟수는 스냅샷으로 만들어 팀원이 만든 세이브 시스템에 넘기고, 복원할 때 사라진 ID와 바뀐 조건 배열은 현재 데이터에 맞춰 보정합니다.",
      "result": "의뢰를 완료하면 다음 의뢰와 상점 상품이 열리고, 이어하기로 다시 접속하면 수락·진행 상태가 그대로 돌아옵니다.",
      "code": {
       "file": "FTObjectiveSubsystem.cpp",
@@ -1241,7 +1238,7 @@ window.PORTFOLIO = {
      {
       "title": "데이터 도구",
       "items": [
-       "구글 시트의 의뢰·레시피·아이템 표를 DataTable로 가져오는 로더와 파서",
+       "오픈소스 구글 시트 로더 플러그인 도입, 의뢰·레시피·회복 아이템 표 파서 작성",
        "아이템 메시·아이콘 자동 임포트 스크립트",
        "상점 상품과 중고거래 글을 아이템 데이터에서 생성"
       ]
@@ -1251,7 +1248,7 @@ window.PORTFOLIO = {
       "items": [
        "상점 구매·판매와 절반·전부 수량 버튼",
        "마트 선택 화면과 B마트 입장권",
-       "메인 메뉴와 이어하기 버튼",
+       "메인 메뉴 화면 1차 구성과 이어하기 버튼(세이브와 게임 흐름은 팀원)",
        "아이템 타일을 공용 위젯으로 통일"
       ]
      },
@@ -1267,7 +1264,7 @@ window.PORTFOLIO = {
    },
    "homeRoles": [
     "거점 터미널·상점·창고·제작 화면과 규칙",
-    "게임 이벤트 기반 의뢰 진행과 저장",
+    "게임 이벤트 기반 의뢰 진행과 후속 해금",
     "아이템 아이콘 자동 생성 에디터 도구"
    ]
   },
@@ -1598,7 +1595,7 @@ window.PORTFOLIO = {
      "title": "외형 멀티플레이 동기화 최적화",
      "goal": "저장한 그림이 다른 참가자의 로비와 경기장에서도 똑같이 보여야 했습니다. 그림 데이터는 한 번에 보내기에는 크고, 여섯 명이 서로의 외형을 받아야 합니다.",
      "design": "구조(Revision·Hash 복제 + 32KB 청크와 ACK 전송)는 Codex 제안을 바탕으로 했습니다. 저는 그 위에서 단계별로 최적화했습니다. 전체 복사를 MoveTemp 이동으로 바꾸고, 서버 다운로드는 수신자마다 버퍼를 복제하지 않고 PlayerState의 검증된 데이터를 참조합니다. PlayerState 교체와 심리스 트래블 때 임시 버퍼와 캐시를 정리하고, 편집 기록은 16개·16MiB로 상한을 뒀습니다.",
-     "result": "저장하면 다른 화면에도 같은 외형이 나타나고, ReliableBufferOverflow 없이 6명이 주고받습니다. 청크 크기나 순서가 맞지 않는 업로드는 서버가 중단시킵니다.",
+     "result": "저장하면 다른 화면에도 같은 외형이 나타납니다. 앞 청크의 ACK를 받은 뒤 다음 청크를 보내 ReliableBufferOverflow가 나지 않게 했습니다. 청크 크기나 순서가 맞지 않는 업로드는 서버가 중단시킵니다.",
      "image": {
       "src": "assets/kc-lobby-after-save.webp",
       "alt": "파란 팀 로비에서 빨간 캐릭터의 검은 앞치마와 별 모양 눈이 보이는 화면"
@@ -1607,7 +1604,7 @@ window.PORTFOLIO = {
       "file": "KCCustomizationNetworkComponent.cpp",
       "source": "void UKCCustomizationNetworkComponent::ServerUploadCustomizationChunk_Implementation(\n\tconst int32 UploadId, const int32 ChunkIndex, const TArray<uint8>& ChunkBytes)\n{\n\tif (ActiveCustomizationUpload.UploadId != UploadId ||\n\t\tActiveCustomizationUpload.NextChunkIndex != ChunkIndex ||\n\t\tChunkBytes.IsEmpty() ||\n\t\tChunkBytes.Num() > KCCustomizationNetwork::ChunkSizeBytes ||\n\t\tActiveCustomizationUpload.Bytes.Num() + ChunkBytes.Num() >\n\t\t\tActiveCustomizationUpload.ExpectedBytes)\n\t{\n\t\tActiveCustomizationUpload.Reset();\n\t\tClientFinishCustomizationUpload(UploadId, false);\n\t\treturn;\n\t}\n\tActiveCustomizationUpload.Bytes.Append(ChunkBytes);\n\t++ActiveCustomizationUpload.NextChunkIndex;\n\tClientRequestCustomizationUploadChunk(   // 다음 조각 요청(ACK)\n\t\tUploadId, ActiveCustomizationUpload.NextChunkIndex);\n}"
      },
-     "summary": "6명이 서로의 그림을 버퍼 초과 없이 주고받는 동기화"
+     "summary": "큰 그림 데이터를 버퍼 초과 없이 나눠 주고받는 동기화"
     }
    ],
    "troubleshooting": [
@@ -1628,7 +1625,7 @@ window.PORTFOLIO = {
      "title": "캐릭터마다 16 MiB를 쓰던 렌더 타깃",
      "metric": "약 16 → 4 MiB",
      "metricLabel": "캐릭터당 페인트 렌더 타깃 · 해상도 기준 계산값",
-     "problem": "꾸민 플레이어가 여럿 모이면 렉이 걸리거나 튕겼습니다.",
+     "problem": "꾸민 플레이어가 여럿 모이면 렉이 걸리거나 튕기는 일이 있었습니다. 당시 수치를 재지는 않았고, 메모리를 쓰는 곳부터 살폈습니다.",
      "cause": "그리지 않은 캐릭터, 빈 로비 슬롯, 데디케이티드 서버에도 512×512 RGBA16f 렌더 타깃을 만들었습니다.",
      "fix": "커스텀 외형을 적용하거나 편집을 시작할 때만 생성하고, 기본 외형으로 돌아가면 해제합니다. 이어서 콘솔 변수로 256 크기를 A/B 비교한 뒤 정식 크기로 바꿨습니다.",
      "result": "해상도 기준 계산으로 캐릭터당 약 16 → 4 MiB. 프로파일러 실측은 하지 않았습니다."

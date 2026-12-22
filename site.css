@@ -482,3 +482,13 @@ thead th { border-bottom: 1px solid var(--ink); }
   .feature-index, .steps { grid-template-columns: 1fr; }
   .feature-result { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* 첫 화면 근거 수치 */
+.hero-proof { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.hero-proof li + li { border-left: 1px solid var(--line); }
+.hero-proof a { display: block; padding: 12px 14px 12px 0; color: inherit; text-decoration: none; }
+.hero-proof li + li a { padding-left: 14px; }
+.hero-proof strong { display: block; font-size: 1.25rem; font-weight: 800; letter-spacing: -.03em; }
+.hero-proof span { display: block; margin-top: 2px; font-size: .78rem; color: var(--soft); }
+.hero-proof a:hover strong { text-decoration: underline; }
+@media (max-width: 640px) { .hero-proof strong { font-size: 1.05rem; } .hero-proof span { font-size: .72rem; } }
